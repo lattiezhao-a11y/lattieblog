@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROTOTYPE — Lattie Blog UI Variants (A / B / C)</title>
+  <!--
+    THROWAWAY UI PROTOTYPE (do not promote directly to production).
+    Plan: Three structurally different academic-print UI variants for Lattie's CS / AI / Math blog
+    (Warm Paper & Ink + Editorial Crimson accent), switchable via ?variant=A|B|C and the bottom bar.
+      - Variant A: Monograph Folio (centered book title-page, Roman-numeral TOC, Tufte sidenotes)
+      - Variant B: Broadsheet Ledger (persistent left spine rail, lead essay feature, split notes ledger)
+      - Variant C: Notebook Archive (compact utility header, series shelf, filterable catalog table)
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <style>
+    /* Keep html/body unstyled and transparent for clean embedding & standalone viewing */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif SC", serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    /* Warm Paper (Light) & Warm Ink (Dark) Theme Tokens scoped to the prototype stage */
+    .proto-stage {
+      --paper: #faf8f3;
+      --paper-elev: #f3efe6;
+      --paper-code: #f1ede4;
+      --ink: #1e1b18;
+      --ink-soft: #4e473f;
+      --ink-muted: #7b7267;
+      --rule: #e2dacd;
+      --rule-strong: #c8beae;
+      --crimson: #9e2a2b;
+      --crimson-soft: rgba(158, 42, 43, 0.08);
+      --crimson-border: rgba(158, 42, 43, 0.28);
+      --seed-bg: rgba(158, 42, 43, 0.09);
+      --seed-fg: #8c2324;
+      --bud-bg: rgba(138, 92, 26, 0.11);
+      --bud-fg: #7d5214;
+      --ever-bg: rgba(42, 102, 72, 0.11);
+      --ever-fg: #245c40;
+      --font-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      background-color: var(--paper);
+      color: var(--ink);
+      border-radius: var(--radius, 10px);
+      border: 1px solid var(--rule);
+      padding: 16px;
+      position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .proto-stage[data-theme="dark"] {
+      --paper: #171513;
+      --paper-elev: #201d1a;
+      --paper-code: #24201c;
+      --ink: #ebe5dc;
+      --ink-soft: #bdb4a7;
+      --ink-muted: #8c8377;
+      --rule: #2e2924;
+      --rule-strong: #433c35;
+      --crimson: #e06a62;
+      --crimson-soft: rgba(224, 106, 98, 0.12);
+      --crimson-border: rgba(224, 106, 98, 0.34);
+      --seed-bg: rgba(224, 106, 98, 0.14);
+      --seed-fg: #eb8a83;
+      --bud-bg: rgba(217, 166, 86, 0.14);
+      --bud-fg: #e2b874;
+      --ever-bg: rgba(108, 184, 142, 0.14);
+      --ever-fg: #88cca6;
+    }
+
+    /* Typography helpers */
+    .sans { font-family: var(--font-sans); }
+    .mono { font-family: var(--font-mono); }
+    .serif { font-family: var(--font-serif); }
+
+    a, button.link-btn {
+      color: var(--crimson);
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
+    }
+    a:hover, button.link-btn:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+
+    /* Shared UI Atoms */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--rule);
+      color: var(--ink-soft);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+    .chip.active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .status-pill.seed { background: var(--seed-bg); color: var(--seed-fg); }
+    .status-pill.budding { background: var(--bud-bg); color: var(--bud-fg); }
+    .status-pill.evergreen { background: var(--ever-bg); color: var(--ever-fg); }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      background: var(--paper-elev);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+
+    .nav-btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 450;
+      color: var(--ink-soft);
+      background: none;
+      border: none;
+      padding: 3px 0;
+      cursor: pointer;
+      position: relative;
+      letter-spacing: 0.01em;
+    }
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn.active {
+      color: var(--crimson);
+      font-weight: 600;
+    }
+
+    /* Math & Academic Elements */
+    .math-inline {
+      font-family: var(--font-serif);
+      font-style: italic;
+      padding: 0 1px;
+    }
+    .math-block {
+      margin: 14px 0;
+      padding: 12px 16px;
+      background: var(--paper-elev);
+      border-radius: 4px;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      letter-spacing: 0.01em;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+    }
+    .math-eq-num {
+      position: absolute;
+      right: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.88em;
+      line-height: 1.15;
+    }
+    .frac .num { border-bottom: 1px solid currentColor; padding: 0 4px 1px; }
+    .frac .den { padding: 1px 4px 0; }
+
+    .theorem-box {
+      margin: 16px 0;
+      padding: 12px 15px;
+      border-left: 3px solid var(--crimson);
+      background: var(--crimson-soft);
+      border-radius: 0 4px 4px 0;
+      font-size: 15px;
+      line-height: 1.62;
+    }
+    .theorem-title {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 5px;
+    }
+
+    .callout-box {
+      margin: 14px 0;
+      padding: 10px 14px;
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--ink-soft);
+      background: var(--paper-elev);
+      border-radius: 0 4px 4px 0;
+      font-size: 14px;
+      line-height: 1.58;
+    }
+    .callout-label {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 3px;
+    }
+
+    .code-card {
+      margin: 14px 0;
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--paper-code);
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 11px;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .code-body {
+      margin: 0;
+      padding: 11px 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      color: var(--ink);
+    }
+    .tok-kw { color: var(--crimson); font-weight: 500; }
+    .tok-fn { color: var(--ink); font-weight: 600; }
+    .tok-cm { color: var(--ink-muted); font-style: italic; }
+
+    /* Interactive Softmax Entropy Toy Widget */
+    .widget-box {
+      margin: 16px 0;
+      padding: 13px 15px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      background: var(--paper-elev);
+    }
+    .widget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .widget-title {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--crimson);
+    }
+    .widget-metrics {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 84px;
+      padding-top: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 3px;
+    }
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 44px;
+      background: var(--crimson);
+      border-radius: 2px 2px 0 0;
+      transition: height 0.15s ease;
+      opacity: 0.85;
+    }
+    .bar-labels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--crimson);
+      cursor: pointer;
+    }
+
+    /* Sidenotes */
+    .sn-ref {
+      color: var(--crimson);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      vertical-align: super;
+      cursor: pointer;
+      padding: 0 2px;
+      font-weight: 600;
+    }
+    .sidenote-card {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      border-left: 2px solid var(--crimson-border);
+      padding-left: 10px;
+      margin-bottom: 14px;
+    }
+    .sidenote-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--crimson);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    /* BibTeX Box */
+    .bibtex-box {
+      margin-top: 16px;
+      padding: 11px 13px;
+      border: 1px dashed var(--rule-strong);
+      border-radius: 4px;
+      background: var(--paper-elev);
+    }
+    .bibtex-pre {
+      margin: 6px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.48;
+      color: var(--ink-soft);
+      white-space: pre-wrap;
+    }
+
+    /* =====================================================================
+       VARIANT A: MONOGRAPH FOLIO (Single-column book press + Tufte margin)
+       ===================================================================== */
+    .var-a-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 6px 12px 16px;
+    }
+    .var-a-masthead {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 3px double var(--rule-strong);
+      margin-bottom: 22px;
+      position: relative;
+    }
+    .var-a-tools {
+      position: absolute;
+      right: 0;
+      top: 0;
+      display: flex;
+      gap: 6px;
+    }
+    .var-a-brand {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin: 0;
+      cursor: pointer;
+    }
+    .var-a-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 4px 0 12px;
+    }
+    .var-a-nav {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+    }
+    .var-a-nav .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 1.5px;
+      background: var(--crimson);
+    }
+    .var-a-hero {
+      max-width: 600px;
+      margin: 0 auto 24px;
+      display: grid;
+      grid-template-columns: 1fr 112px;
+      gap: 18px;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .var-a-epigraph {
+      font-size: 18px;
+      line-height: 1.58;
+      color: var(--ink);
+      margin: 0 0 8px;
+    }
+    .var-a-epigraph em { color: var(--crimson); font-style: italic; }
+    .var-a-section-head {
+      max-width: 600px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .var-a-section-label {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--crimson);
+    }
+    .var-a-toc-list {
+      max-width: 600px;
+      margin: 0 auto 24px;
+    }
+    .var-a-essay-row {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 8px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+    }
+    .var-a-essay-row:hover .var-a-essay-title { color: var(--crimson); }
+    .var-a-roman {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--crimson);
+      font-size: 15px;
+      padding-top: 2px;
+    }
+    .var-a-essay-title {
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.32;
+      margin: 0 0 4px;
+      transition: color 0.15s ease;
+    }
+    .var-a-essay-abs {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      margin: 0 0 6px;
+    }
+    .var-a-notes-grid {
+      max-width: 600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .var-a-note-item {
+      padding: 10px 12px;
+      border-top: 1px solid var(--rule);
+      background: var(--paper-elev);
+      border-radius: 0 0 4px 4px;
+      cursor: pointer;
+    }
+    .var-a-note-item:hover { border-top-color: var(--crimson); }
+
+    /* Variant A Essay Tufte Grid */
+    .var-a-article-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      gap: 24px;
+      align-items: start;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .var-a-margin {
+      padding-top: 56px;
+    }
+
+    /* =====================================================================
+       VARIANT B: BROADSHEET LEDGER (Persistent Left Rail + Asymmetric Grid)
+       ===================================================================== */
+    .var-b-shell {
+      display: grid;
+      grid-template-columns: 178px minmax(0, 1fr);
+      gap: 0;
+      min-height: 560px;
+    }
+    .var-b-rail {
+      border-right: 1px solid var(--rule);
+      padding: 6px 16px 16px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .var-b-seal {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .var-b-monogram {
+      width: 30px;
+      height: 30px;
+      border: 1.5px solid var(--crimson);
+      color: var(--crimson);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 17px;
+      border-radius: 3px;
+    }
+    .var-b-vnav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid var(--rule);
+      padding-top: 12px;
+    }
+    .var-b-vnav .nav-btn {
+      text-align: left;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    .var-b-vnav .nav-btn.active {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+    .var-b-main {
+      padding: 4px 6px 16px 22px;
+    }
+    .var-b-lead {
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+    .var-b-kicker {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 6px;
+    }
+    .var-b-lead-title {
+      font-size: 26px;
+      line-height: 1.18;
+      font-weight: 500;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+    .var-b-lead:hover .var-b-lead-title { color: var(--crimson); }
+    .var-b-lead-body {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .var-b-pullquote {
+      border-left: 2px solid var(--crimson);
+      padding-left: 11px;
+      font-style: italic;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+    .var-b-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    .var-b-col-head {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule-strong);
+      margin-bottom: 10px;
+    }
+
+    /* =====================================================================
+       VARIANT C: NOTEBOOK ARCHIVE (Utility Bar + Series Shelf + Catalog Table)
+       ===================================================================== */
+    .var-c-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2px 6px 14px;
+    }
+    .var-c-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule-strong);
+      margin-bottom: 14px;
+    }
+    .var-c-id {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .var-c-id span { color: var(--crimson); }
+    .var-c-intro-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 14px;
+      background: var(--paper-elev);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+    .var-c-series-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .var-c-series-card {
+      padding: 9px 12px;
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--crimson);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .var-c-series-card:hover { background: var(--paper-elev); }
+    .var-c-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .var-c-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .var-c-table th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      padding: 6px 8px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .var-c-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+    .var-c-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .var-c-table tbody tr:hover { background: var(--crimson-soft); }
+    .var-c-abstract-box {
+      padding: 14px 16px;
+      background: var(--paper-elev);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--crimson);
+      border-radius: 3px;
+      margin-bottom: 16px;
+    }
+
+    /* =====================================================================
+       PROTOTYPE SWITCHER + LIVE STATE BAR (Throwaway UI Chrome, non-overlapping)
+       ===================================================================== */
+    .proto-dock-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--rule-strong);
+    }
+    .proto-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #141210;
+      color: #f6f2eb;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      font-family: var(--font-sans);
+      font-size: 12px;
+    }
+    .proto-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: #9e2a2b;
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .proto-arrow {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      transition: background 0.15s ease;
+    }
+    .proto-arrow:hover { background: #9e2a2b; border-color: #9e2a2b; }
+    .proto-label {
+      min-width: 170px;
+      text-align: center;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+    .proto-state-strip {
+      pointer-events: auto;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      background: var(--paper-elev);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    /* Responsive adjustments for compact frames (~390px - 680px) */
+    @media (max-width: 680px) {
+      .var-a-hero, .var-a-notes-grid, .var-a-article-grid,
+      .var-b-shell, .var-b-lead-body, .var-b-split,
+      .var-c-series-row {
+        grid-template-columns: 1fr;
+      }
+      .var-a-tools { position: static; justify-content: center; margin-bottom: 8px; }
+      .var-a-margin { padding-top: 8px; border-top: 1px solid var(--rule); }
+      .var-b-rail { border-right: none; border-bottom: 1px solid var(--rule); padding: 4px 0 12px; }
+      .var-b-vnav { flex-direction: row; flex-wrap: wrap; }
+      .var-b-main { padding: 12px 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="proto-stage" data-theme="light">
+    <div id="app"></div>
+
+    <!-- Floating Throwaway Prototype Switcher -->
+    <div class="proto-dock-wrap" aria-label="Prototype Variant Switcher">
+      <div class="proto-pill">
+        <span class="proto-tag">Prototype</span>
+        <button id="prevVariant" class="proto-arrow" title="Previous variant (←)" aria-label="Previous variant">←</button>
+        <span id="variantLabel" class="proto-label">A (Monograph Folio)</span>
+        <button id="nextVariant" class="proto-arrow" title="Next variant (→)" aria-label="Next variant">→</button>
+      </div>
+      <div id="stateStrip" class="proto-state-strip"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // SEED DATA (English-primary CS / AI / Math Dual-Track Content)
+    // =========================================================================
+    const VARIANTS = [
+      { key: "A", name: "Monograph Folio" },
+      { key: "B", name: "Broadsheet Ledger" },
+      { key: "C", name: "Notebook Archive" },
+    ];
+
+    const ESSAYS = [
+      {
+        id: "geometry-of-attention",
+        roman: "I",
+        title: "The Information Geometry of Softmax Attention",
+        date: "2026-11-18",
+        updated: "2026-12-04",
+        readTime: "14 min",
+        topics: ["AI", "Math"],
+        series: "Geometry of Deep Learning · Part II",
+        abstract:
+          "Viewing scaled dot-product attention as mirror descent on the probability simplex clarifies why temperature scaling controls rank collapse and gradient sharpness.",
+        pullquote:
+          "Softmax is not merely a smooth argmax; it is the canonical Legendre dual map from logits to the interior of the probability simplex.",
+      },
+      {
+        id: "algebraic-effects-compilers",
+        roman: "II",
+        title: "Delimited Continuations as a Compiler IR Primitive",
+        date: "2026-10-09",
+        updated: "2026-10-21",
+        readTime: "18 min",
+        topics: ["CS", "Math"],
+        series: "Programming Language Notes · Part I",
+        abstract:
+          "How CPS transformation and selective stack-copying turn non-local control flow into predictable zero-overhead loops.",
+        pullquote:
+          "Once control frames become first-class values, exceptions, coroutines, and probabilistic inference collapse into a single mechanism.",
+      },
+      {
+        id: "implicit-bias-sgd",
+        roman: "III",
+        title: "Why Large-Step SGD Prefers Flat Minima Without Regularization",
+        date: "2026-08-27",
+        updated: "2026-09-02",
+        readTime: "11 min",
+        topics: ["AI", "Math"],
+        series: "Geometry of Deep Learning · Part I",
+        abstract:
+          "Edge-of-stability dynamics, quadratic approximations along the top Hessian eigenvector, and a minimal empirical sanity check.",
+        pullquote:
+          "Instability along sharp directions is not a failure mode to damp out—it is the mechanism that steers trajectories toward flat valleys.",
+      },
+    ];
+
+    const NOTES = [
+      {
+        id: "jensen-gap-kl",
+        title: "A Two-Line Proof of the Variational Representation of KL Divergence",
+        date: "2026-12-06",
+        status: "evergreen",
+        topics: ["Math", "AI"],
+        excerpt: "Using the convex conjugate of exp(t) directly gives the Donsker–Varadhan bound without measure-theoretic detour.",
+      },
+      {
+        id: "flash-attention-tiling",
+        title: "Online Softmax Rescaling and SRAM Tiling Invariants",
+        date: "2026-11-29",
+        status: "budding",
+        topics: ["CS", "AI"],
+        excerpt: "Tracking running row-max <span class=\"math-inline\">m<sub>i</sub></span> and normalizer <span class=\"math-inline\">ℓ<sub>i</sub></span> as a monoid fold makes FlashAttention-2’s backward pass obvious.",
+      },
+      {
+        id: "spectral-norm-lip",
+        title: "Spectral Normalization vs. Muon Orthogonalized Updates",
+        date: "2026-11-12",
+        status: "seed",
+        topics: ["AI"],
+        excerpt: "Rough intuition comparing Newton–Schulz polar decomposition steps against steepest descent in spectral norm.",
+      },
+      {
+        id: "cache-oblivious-btree",
+        title: "Van Emde Boas Layouts in 40 Lines of Rust",
+        date: "2026-10-30",
+        status: "evergreen",
+        topics: ["CS"],
+        excerpt: "Why static search trees can match B-tree cache complexity without knowing the hardware cache line size B.",
+      },
+    ];
+
+    // =========================================================================
+    // STATE (In-memory, synced to ?variant= URL param)
+    // =========================================================================
+    function getInitialVariant() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const v = (params.get("variant") || "A").toUpperCase();
+        return VARIANTS.some((x) => x.key === v) ? v : "A";
+      } catch {
+        return "A";
+      }
+    }
+
+    const state = {
+      variant: getInitialVariant(),
+      page: "home", // "home" | "essay" | "notes" | "about"
+      topic: "ALL", // "ALL" | "CS" | "AI" | "Math"
+      stream: "ALL", // Variant C filter: "ALL" | "essay" | "note"
+      theme: "light", // "light" | "dark"
+      temperature: 1.0, // Interactive Softmax widget parameter
+      copiedBib: false,
+      activeSidenote: null,
+    };
+
+    function syncUrlVariant() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("variant", state.variant);
+        window.history.replaceState({}, "", url.toString());
+      } catch {
+        // Ignore in sandboxed iframe contexts where history.replaceState is restricted
+      }
+    }
+
+    // =========================================================================
+    // SHARED VISUAL ASSETS (Ex Libris Lorenz / Phase-Space Fine-Line SVG)
+    // =========================================================================
+    function exLibrisSvg(size = 96) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" aria-label="Ex Libris mathematical motif">
+          <circle cx="60" cy="60" r="56" stroke="var(--rule-strong)" stroke-width="0.9" stroke-dasharray="2 3" />
+          <circle cx="60" cy="60" r="49" stroke="var(--rule)" stroke-width="0.7" />
+          <!-- Stylized Lorenz phase-space butterfly curves -->
+          <path d="M60 57 C42 35, 22 37, 24 55 C26 71, 48 73, 60 55 C72 37, 94 35, 96 51 C98 69, 76 73, 60 57 Z"
+                stroke="var(--ink)" stroke-width="1.15" opacity="0.78" />
+          <path d="M60 56 C46 40, 30 41, 32 55 C34 67, 50 68, 60 55 C70 42, 86 41, 88 53 C90 66, 73 68, 60 56 Z"
+                stroke="var(--crimson)" stroke-width="1.1" opacity="0.88" />
+          <path d="M60 55 C50 45, 38 46, 40 55 C41 62, 52 63, 60 55 C68 47, 79 47, 80 54 C81 61, 70 63, 60 55 Z"
+                stroke="var(--ink-muted)" stroke-width="0.85" />
+          <circle cx="39" cy="54" r="2.2" fill="var(--crimson)" />
+          <circle cx="81" cy="53" r="2.2" fill="var(--crimson)" />
+          <text x="60" y="92" text-anchor="middle" fill="var(--ink-muted)" font-family="Newsreader, Georgia, serif" font-size="6.8" letter-spacing="1.9">EX LIBRIS · LATTIE</text>
+        </svg>
+      `;
+    }
+
+    function filterEssays() {
+      return state.topic === "ALL"
+        ? ESSAYS
+        : ESSAYS.filter((e) => e.topics.includes(state.topic));
+    }
+    function filterNotes() {
+      return state.topic === "ALL"
+        ? NOTES
+        : NOTES.filter((n) => n.topics.includes(state.topic));
+    }
+
+    // =========================================================================
+    // INTERACTIVE SOFTMAX ENTROPY WIDGET (Rendered inside Essay View)
+    // =========================================================================
+    function computeSoftmax(tau) {
+      const logits = [2.4, 1.5, 0.9, 0.3, -0.4];
+      const scaled = logits.map((z) => z / tau);
+      const maxZ = Math.max(...scaled);
+      const exps = scaled.map((z) => Math.exp(z - maxZ));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      const probs = exps.map((e) => e / sum);
+      const entropy = -probs.reduce((acc, p) => acc + (p > 1e-9 ? p * Math.log(p) : 0), 0);
+      const maxH = Math.log(probs.length);
+      return { logits, probs, entropy, maxH };
+    }
+
+    function renderSoftmaxWidget() {
+      const { logits, probs, entropy, maxH } = computeSoftmax(state.temperature);
+      const bars = probs
+        .map(
+          (p) => `
+          <div class="bar-col">
+            <span class="bar-val">${(p * 100).toFixed(0)}%</span>
+            <div class="bar-fill" style="height:${Math.max(4, Math.round(p * 64))}px"></div>
+          </div>`
+        )
+        .join("");
+      const labels = logits.map((z, i) => `<span>k<sub>${i + 1}</sub>=${z}</span>`).join("");
+
+      return `
+        <div class="widget-box">
+          <div class="widget-header">
+            <span class="widget-title">Interactive · Attention Simplex &amp; Entropy</span>
+            <span class="widget-metrics">τ = ${state.temperature.toFixed(2)} &nbsp;·&nbsp; H(p) = ${entropy.toFixed(2)} / ${maxH.toFixed(2)} nats</span>
+          </div>
+          <div class="bar-chart">${bars}</div>
+          <div class="bar-labels">${labels}</div>
+          <div class="slider-row">
+            <span>Sharp (τ→0.2)</span>
+            <input type="range" min="0.2" max="3.0" step="0.05" value="${state.temperature}" data-action="temp" aria-label="Softmax temperature" />
+            <span>Uniform (τ→3.0)</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SHARED ESSAY CONTENT (Rich Academic Showcase)
+    // =========================================================================
+    function renderEssayCore(showInlineSidenotes = false) {
+      return `
+        <p style="font-size:15.5px;line-height:1.72;margin:0 0 12px;">
+          Scaled dot-product attention is routinely introduced as a heuristic: take inner products between queries and keys, divide by
+          <span class="math-inline">√d<sub>k</sub></span>, and normalize with softmax.<span class="sn-ref" data-action="sn" data-sn="1">[1]</span>
+          Yet viewed through convex duality, this operation is the exact closed-form solution to an entropy-regularized linear program over the probability simplex
+          <span class="math-inline">Δ<sup>n−1</sup></span>.
+        </p>
+
+        ${
+          showInlineSidenotes
+            ? `<div class="sidenote-card"><span class="sidenote-num">[1]</span>Vaswani et al. (2017) motivate the <span class="math-inline">1/√d<sub>k</sub></span> factor via unit-variance preservation; geometrically it fixes the inverse temperature <span class="math-inline">β = τ<sup>−1</sup></span>.</div>`
+            : ""
+        }
+
+        <div class="math-block">
+          <span>
+            <span class="math-inline">α<sup>*</sup>(q) = arg max<sub>p ∈ Δ</sub></span>
+            &nbsp;⟨<span class="math-inline">p, s</span>⟩ − <span class="math-inline">τ · H<sub>KL</sub>(p ∥ u)</span>
+            &nbsp;=&nbsp;
+            <span class="frac"><span class="num">exp(s<sub>i</sub> / τ)</span><span class="den">∑<sub>j</sub> exp(s<sub>j</sub> / τ)</span></span>
+          </span>
+          <span class="math-eq-num">(1)</span>
+        </div>
+
+        <div class="theorem-box">
+          <div class="theorem-title">Proposition 1 (Jacobian &amp; Curvature Bound)</div>
+          For any logit vector <span class="math-inline">s ∈ ℝ<sup>n</sup></span> and temperature <span class="math-inline">τ &gt; 0</span>, the Jacobian of attention weights
+          <span class="math-inline">p = softmax(s/τ)</span> satisfies
+          <span class="math-inline">∂p / ∂s = τ<sup>−1</sup>(Diag(p) − pp<sup>⊤</sup>)</span>, whose spectral norm is bounded by <span class="math-inline">1 / (2τ)</span>.<span class="sn-ref" data-action="sn" data-sn="2">[2]</span>
+        </div>
+
+        ${
+          showInlineSidenotes
+            ? `<div class="sidenote-card"><span class="sidenote-num">[2]</span>Notice <span class="math-inline">Diag(p) − pp<sup>⊤</sup></span> is precisely the covariance matrix (Fisher information metric) of a categorical draw from <span class="math-inline">p</span>.</div>`
+            : ""
+        }
+
+        ${renderSoftmaxWidget()}
+
+        <div class="callout-box">
+          <div class="callout-label">Intuition · Why Rank Collapse Happens</div>
+          As <span class="math-inline">τ → 0</span>, the Fisher metric collapses onto a single vertex of <span class="math-inline">Δ<sup>n−1</sup></span>, starving off-peak keys of gradient signal. Try dragging the temperature slider above to watch entropy vanish.
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>attention_entropy.py</span>
+            <span>Python · Shiki preview</span>
+          </div>
+          <pre class="code-body"><span class="tok-kw">def</span> <span class="tok-fn">simplex_attention</span>(q, k, v, tau=<span class="tok-kw">1.0</span>):
+    <span class="tok-cm"># Mirror map from dual logits onto the probability simplex</span>
+    logits = (q @ k.transpose(-2, -1)) / (tau * (q.shape[-1] ** 0.5))
+    weights = logits.softmax(dim=-1)
+    <span class="tok-kw">return</span> weights @ v, -(weights * weights.clamp_min(1e-9).log()).sum(-1)</pre>
+        </div>
+
+        <div class="bibtex-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="sans" style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-muted);">Cite this essay (BibTeX)</span>
+            <button class="icon-btn" data-action="copy-bib">${state.copiedBib ? "Copied ✓" : "Copy BibTeX"}</button>
+          </div>
+          <pre class="bibtex-pre">@misc{lattie2026attention,
+  author = {Lattie},
+  title  = {The Information Geometry of Softmax Attention},
+  year   = {2026},
+  url    = {https://lattie.blog/essays/geometry-of-attention}
+}</pre>
+        </div>
+      `;
+    }
+
+    function renderAboutBody() {
+      return `
+        <div style="max-width:580px;">
+          <h2 style="font-size:24px;font-weight:500;margin:0 0 10px;">About Lattie</h2>
+          <p style="font-size:15.5px;line-height:1.72;margin:0 0 12px;">
+            I write here to sharpen my own understanding of <strong>computer science</strong>, <strong>artificial intelligence</strong>, and <strong>mathematics</strong>.
+            Longer pieces live under <em>Essays</em> once an argument settles into a clear narrative; half-formed derivations, paper annotations, and intuitions live in <em>Notes</em>.
+          </p>
+          <p style="font-size:15px;line-height:1.7;color:var(--ink-soft);margin:0 0 14px;">
+            Occasionally a stray Chinese remark appears when an idea is clearer in 汉语—the typography is tuned to keep both scripts calm on the page.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;">
+            <a href="#github" onclick="return false;">GitHub ↗</a>
+            <a href="#x" onclick="return false;">X / Twitter ↗</a>
+            <a href="#rss" onclick="return false;">RSS Feed ↗</a>
+            <a href="#mail" onclick="return false;">hello@lattie.blog</a>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VARIANT A: MONOGRAPH FOLIO (Book Press + Roman TOC + Tufte Sidenotes)
+    // =========================================================================
+    function renderVariantA() {
+      const essays = filterEssays();
+      const notes = filterNotes();
+
+      const header = `
+        <header class="var-a-masthead">
+          <div class="var-a-tools">
+            <button class="icon-btn" data-action="theme">${state.theme === "light" ? "☾ Dark" : "☀ Paper"}</button>
+          </div>
+          <h1 class="var-a-brand" data-action="nav" data-page="home">Lattie</h1>
+          <div class="var-a-sub">Essays &amp; working notes on computer science, artificial intelligence, and mathematics</div>
+          <nav class="var-a-nav">
+            ${["home", "essay", "notes", "about"]
+              .map(
+                (p) =>
+                  `<button class="nav-btn ${state.page === p ? "active" : ""}" data-action="nav" data-page="${p}">${
+                    p === "essay" ? "Essays" : p.charAt(0).toUpperCase() + p.slice(1)
+                  }</button>`
+              )
+              .join("")}
+          </nav>
+        </header>
+      `;
+
+      let content = "";
+      if (state.page === "home") {
+        content = `
+          <section class="var-a-hero">
+            <div>
+              <p class="var-a-epigraph">
+                A quiet notebook on <em>algorithms, learning theory, and mathematical structure</em>—written slowly, revised openly.
+              </p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${["ALL", "CS", "AI", "Math"]
+                  .map((t) => `<button class="chip ${state.topic === t ? "active" : ""}" data-action="topic" data-topic="${t}">${t}</button>`)
+                  .join("")}
+              </div>
+            </div>
+            <div style="display:flex;justify-content:center;">${exLibrisSvg(102)}</div>
+          </section>
+
+          <div class="var-a-section-head">
+            <span class="var-a-section-label">Selected Essays</span>
+            <button class="link-btn sans" style="font-size:12px;" data-action="nav" data-page="essay">Open Featured Essay →</button>
+          </div>
+
+          <div class="var-a-toc-list">
+            ${essays
+              .map(
+                (e) => `
+                <article class="var-a-essay-row" data-action="nav" data-page="essay">
+                  <div class="var-a-roman">${e.roman}.</div>
+                  <div>
+                    <h2 class="var-a-essay-title">${e.title}</h2>
+                    <p class="var-a-essay-abs">${e.abstract}</p>
+                    <div class="mono" style="font-size:11px;color:var(--ink-muted);">
+                      ${e.date} &nbsp;·&nbsp; ${e.readTime} &nbsp;·&nbsp; ${e.topics.join(" / ")}
+                    </div>
+                  </div>
+                </article>`
+              )
+              .join("")}
+          </div>
+
+          <div class="var-a-section-head">
+            <span class="var-a-section-label">Recent Working Notes</span>
+            <button class="link-btn sans" style="font-size:12px;" data-action="nav" data-page="notes">All Notes →</button>
+          </div>
+          <div class="var-a-notes-grid">
+            ${notes
+              .slice(0, 4)
+              .map(
+                (n) => `
+                <div class="var-a-note-item" data-action="nav" data-page="notes">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                    <span class="status-pill ${n.status}">${n.status}</span>
+                    <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${n.date}</span>
+                  </div>
+                  <div style="font-size:14.5px;font-weight:500;line-height:1.35;margin-bottom:4px;">${n.title}</div>
+                  <div style="font-size:12.5px;line-height:1.45;color:var(--ink-soft);">${n.excerpt}</div>
+                </div>`
+              )
+              .join("")}
+          </div>
+        `;
+      } else if (state.page === "essay") {
+        const e = ESSAYS[0];
+        content = `
+          <div class="var-a-article-grid">
+            <article>
+              <div class="sans" style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--crimson);margin-bottom:6px;">
+                ${e.series}
+              </div>
+              <h1 style="font-size:28px;line-height:1.2;font-weight:500;margin:0 0 8px;">${e.title}</h1>
+              <div class="mono" style="font-size:11.5px;color:var(--ink-muted);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--rule);">
+                Published ${e.date} · Updated ${e.updated} · ${e.readTime} · ${e.topics.join(" / ")}
+              </div>
+              ${renderEssayCore(false)}
+            </article>
+            <aside class="var-a-margin" aria-label="Tufte Margin Sidenotes">
+              <div class="sans" style="font-size:10.5px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:10px;">
+                Marginalia
+              </div>
+              <div class="sidenote-card">
+                <span class="sidenote-num">[1]</span>Vaswani et al. (2017) motivate <span class="math-inline">1/√d<sub>k</sub></span> via variance scaling; geometrically it sets the inverse temperature <span class="math-inline">β = τ<sup>−1</sup></span>.
+              </div>
+              <div class="sidenote-card">
+                <span class="sidenote-num">[2]</span><span class="math-inline">Diag(p) − pp<sup>⊤</sup></span> is the exact Fisher information matrix of a categorical distribution over the keys.
+              </div>
+              <div class="sidenote-card" style="border-left-color:var(--rule-strong);">
+                <strong class="sans" style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;">Contents</strong><br/>
+                1. Simplex Duality<br/>
+                2. Curvature Bound<br/>
+                3. Entropy Demo<br/>
+                4. Reference Code
+              </div>
+            </aside>
+          </div>
+        `;
+      } else if (state.page === "notes") {
+        content = `
+          <div style="max-width:600px;margin:0 auto;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+              <h2 style="font-size:24px;font-weight:500;margin:0;">Working Notes</h2>
+              <div style="display:flex;gap:5px;">
+                ${["ALL", "CS", "AI", "Math"]
+                  .map((t) => `<button class="chip ${state.topic === t ? "active" : ""}" data-action="topic" data-topic="${t}">${t}</button>`)
+                  .join("")}
+              </div>
+            </div>
+            ${notes
+              .map(
+                (n) => `
+                <div style="padding:12px 0;border-bottom:1px solid var(--rule);">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                    <span class="status-pill ${n.status}">${n.status}</span>
+                    <span class="mono" style="font-size:11px;color:var(--ink-muted);">${n.date} · ${n.topics.join(" / ")}</span>
+                  </div>
+                  <div style="font-size:17px;font-weight:500;margin-bottom:3px;">${n.title}</div>
+                  <div style="font-size:14px;color:var(--ink-soft);line-height:1.5;">${n.excerpt}</div>
+                </div>`
+              )
+              .join("")}
+          </div>
+        `;
+      } else {
+        content = `<div style="max-width:600px;margin:0 auto;">${renderAboutBody()}</div>`;
+      }
+
+      return `<div class="var-a-wrap">${header}${content}</div>`;
+    }
+
+    // =========================================================================
+    // VARIANT B: BROADSHEET LEDGER (Left Spine Rail + Asymmetric Editorial Grid)
+    // =========================================================================
+    function renderVariantB() {
+      const essays = filterEssays();
+      const notes = filterNotes();
+      const lead = essays[0] || ESSAYS[0];
+      const restEssays = essays.slice(1);
+
+      const railExtra =
+        state.page === "essay"
+          ? `
+            <div style="border-top:1px solid var(--rule);padding-top:12px;">
+              <div class="sans" style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:7px;">On This Page</div>
+              <div class="sans" style="font-size:12px;line-height:1.9;color:var(--ink-soft);">
+                <div style="color:var(--crimson);font-weight:500;">§1 Simplex Duality</div>
+                <div>§2 Curvature Bound</div>
+                <div>§3 Entropy Playground</div>
+                <div>§4 Minimal PyTorch</div>
+                <div>§5 BibTeX Citation</div>
+              </div>
+            </div>
+          `
+          : `
+            <div style="border-top:1px solid var(--rule);padding-top:12px;">
+              <div class="sans" style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:7px;">Filter Topics</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                ${["ALL", "CS", "AI", "Math"]
+                  .map((t) => `<button class="chip ${state.topic === t ? "active" : ""}" data-action="topic" data-topic="${t}">${t}</button>`)
+                  .join("")}
+              </div>
+            </div>
+            <div style="margin-top:auto;display:flex;justify-content:center;padding-top:8px;">
+              ${exLibrisSvg(90)}
+            </div>
+          `;
+
+      let main = "";
+      if (state.page === "home") {
+        main = `
+          <article class="var-b-lead" data-action="nav" data-page="essay">
+            <div class="var-b-kicker">Featured Essay · ${lead.series}</div>
+            <h1 class="var-b-lead-title">${lead.title}</h1>
+            <div class="var-b-lead-body">
+              <div>
+                <p style="font-size:15px;line-height:1.58;color:var(--ink-soft);margin:0 0 8px;">${lead.abstract}</p>
+                <div class="mono" style="font-size:11px;color:var(--ink-muted);">
+                  ${lead.date} · ${lead.readTime} · ${lead.topics.join(" / ")} &nbsp;→ <span style="color:var(--crimson);">Read Essay</span>
+                </div>
+              </div>
+              <blockquote class="var-b-pullquote" style="margin:0;">“${lead.pullquote}”</blockquote>
+            </div>
+          </article>
+
+          <div class="var-b-split">
+            <section>
+              <div class="var-b-col-head">Recent Essays</div>
+              ${(restEssays.length ? restEssays : ESSAYS.slice(1))
+                .map(
+                  (e) => `
+                  <article style="padding:10px 0;border-bottom:1px solid var(--rule);cursor:pointer;" data-action="nav" data-page="essay">
+                    <div class="mono" style="font-size:10.5px;color:var(--crimson);margin-bottom:3px;">${e.topics.join(" · ")} — ${e.date}</div>
+                    <h3 style="font-size:16.5px;font-weight:500;line-height:1.3;margin:0 0 4px;">${e.title}</h3>
+                    <p style="font-size:13.5px;line-height:1.48;color:var(--ink-soft);margin:0;">${e.abstract}</p>
+                  </article>`
+                )
+                .join("")}
+            </section>
+            <section>
+              <div class="var-b-col-head">Notes Ledger</div>
+              ${notes
+                .map(
+                  (n) => `
+                  <div style="padding:9px 0;border-bottom:1px solid var(--rule);cursor:pointer;" data-action="nav" data-page="notes">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                      <span class="status-pill ${n.status}">${n.status}</span>
+                      <span class="mono" style="font-size:10px;color:var(--ink-muted);">${n.date}</span>
+                    </div>
+                    <div style="font-size:14px;font-weight:500;line-height:1.35;">${n.title}</div>
+                  </div>`
+                )
+                .join("")}
+            </section>
+          </div>
+        `;
+      } else if (state.page === "essay") {
+        main = `
+          <div class="var-b-kicker">${lead.series} · ${lead.topics.join(" / ")}</div>
+          <h1 style="font-size:26px;line-height:1.2;font-weight:500;margin:0 0 8px;">${lead.title}</h1>
+          <div class="mono" style="font-size:11px;color:var(--ink-muted);padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--rule);">
+            ${lead.date} (rev. ${lead.updated}) · ${lead.readTime}
+          </div>
+          ${renderEssayCore(true)}
+        `;
+      } else if (state.page === "notes") {
+        main = `
+          <div class="var-b-kicker">Digital Garden · Working Notes</div>
+          <h1 style="font-size:24px;font-weight:500;margin:0 0 12px;">Notes &amp; Derivations</h1>
+          ${notes
+            .map(
+              (n) => `
+              <div style="padding:11px 0;border-bottom:1px solid var(--rule);">
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
+                  <span class="status-pill ${n.status}">${n.status}</span>
+                  <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${n.date} · ${n.topics.join(" / ")}</span>
+                </div>
+                <div style="font-size:16.5px;font-weight:500;margin-bottom:3px;">${n.title}</div>
+                <div style="font-size:13.5px;color:var(--ink-soft);line-height:1.5;">${n.excerpt}</div>
+              </div>`
+            )
+            .join("")}
+        `;
+      } else {
+        main = renderAboutBody();
+      }
+
+      return `
+        <div class="var-b-shell">
+          <aside class="var-b-rail">
+            <div class="var-b-seal" data-action="nav" data-page="home">
+              <div class="var-b-monogram">L</div>
+              <div>
+                <div class="serif" style="font-size:16px;font-weight:600;line-height:1.1;">Lattie</div>
+                <div class="mono" style="font-size:10px;color:var(--ink-muted);">CS · AI · Math</div>
+              </div>
+            </div>
+            <nav class="var-b-vnav">
+              ${["home", "essay", "notes", "about"]
+                .map(
+                  (p) =>
+                    `<button class="nav-btn ${state.page === p ? "active" : ""}" data-action="nav" data-page="${p}">${
+                      p === "essay" ? "Essays" : p.charAt(0).toUpperCase() + p.slice(1)
+                    }</button>`
+                )
+                .join("")}
+            </nav>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="icon-btn" style="flex:1;justify-content:center;" data-action="theme">${state.theme === "light" ? "☾ Dark" : "☀ Paper"}</button>
+            </div>
+            ${railExtra}
+          </aside>
+          <main class="var-b-main">${main}</main>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VARIANT C: NOTEBOOK ARCHIVE (Utility Bar + Series Shelf + Catalog Table)
+    // =========================================================================
+    function renderVariantC() {
+      const combined = [
+        ...filterEssays().map((e) => ({ kind: "essay", date: e.date, title: e.title, sub: e.abstract, topics: e.topics, badge: "essay" })),
+        ...filterNotes().map((n) => ({ kind: "note", date: n.date, title: n.title, sub: n.excerpt, topics: n.topics, badge: n.status })),
+      ]
+        .filter((item) => state.stream === "ALL" || item.kind === state.stream)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const topBar = `
+        <header class="var-c-bar">
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <span class="var-c-id" data-action="nav" data-page="home">LATTIE <span>//</span> ARCHIVE</span>
+            <nav style="display:flex;gap:14px;">
+              ${["home", "essay", "notes", "about"]
+                .map(
+                  (p) =>
+                    `<button class="nav-btn ${state.page === p ? "active" : ""}" data-action="nav" data-page="${p}">${
+                      p === "home" ? "Index" : p === "essay" ? "Sample Essay" : p.charAt(0).toUpperCase() + p.slice(1)
+                    }</button>`
+                )
+                .join("")}
+            </nav>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="icon-btn" style="cursor:default;">⌘K Search</span>
+            <button class="icon-btn" data-action="theme">${state.theme === "light" ? "☾ Dark" : "☀ Paper"}</button>
+          </div>
+        </header>
+      `;
+
+      let body = "";
+      if (state.page === "home" || state.page === "notes") {
+        const effectiveItems =
+          state.page === "notes" ? combined.filter((x) => x.kind === "note") : combined;
+
+        body = `
+          <div class="var-c-intro-strip">
+            <div>
+              <div style="font-size:15.5px;line-height:1.45;">
+                <strong>Research Notebook</strong> — analytical essays &amp; mathematical derivations across CS, AI, and Math.
+              </div>
+              <div class="mono" style="font-size:11px;color:var(--ink-muted);margin-top:3px;">
+                ${ESSAYS.length} essays · ${NOTES.length} notes · updated 2026-12-06
+              </div>
+            </div>
+            <div style="flex-shrink:0;">${exLibrisSvg(64)}</div>
+          </div>
+
+          ${
+            state.page === "home"
+              ? `
+                <div class="var-c-series-row">
+                  <div class="var-c-series-card" data-action="nav" data-page="essay">
+                    <div class="mono" style="font-size:10px;color:var(--crimson);text-transform:uppercase;letter-spacing:0.06em;">Series · 2 Parts</div>
+                    <div style="font-size:15px;font-weight:500;margin-top:2px;">Geometry of Deep Learning</div>
+                    <div class="sans" style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">Attention simplex, Fisher curvature, flat minima</div>
+                  </div>
+                  <div class="var-c-series-card" data-action="nav" data-page="essay">
+                    <div class="mono" style="font-size:10px;color:var(--crimson);text-transform:uppercase;letter-spacing:0.06em;">Series · 1 Part</div>
+                    <div style="font-size:15px;font-weight:500;margin-top:2px;">Programming Language Notes</div>
+                    <div class="sans" style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">Delimited continuations, CPS, effect handlers</div>
+                  </div>
+                </div>
+              `
+              : ""
+          }
+
+          <div class="var-c-controls">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              ${["ALL", "CS", "AI", "Math"]
+                .map((t) => `<button class="chip ${state.topic === t ? "active" : ""}" data-action="topic" data-topic="${t}">${t}</button>`)
+                .join("")}
+            </div>
+            ${
+              state.page === "home"
+                ? `
+                  <div style="display:flex;gap:5px;">
+                    ${[
+                      ["ALL", "All Entries"],
+                      ["essay", "Essays"],
+                      ["note", "Notes"],
+                    ]
+                      .map(
+                        ([k, lbl]) =>
+                          `<button class="chip ${state.stream === k ? "active" : ""}" data-action="stream" data-stream="${k}">${lbl}</button>`
+                      )
+                      .join("")}
+                  </div>
+                `
+                : ""
+            }
+          </div>
+
+          <table class="var-c-table">
+            <thead>
+              <tr>
+                <th style="width:92px;">Date</th>
+                <th style="width:88px;">Track</th>
+                <th>Entry</th>
+                <th style="width:92px;text-align:right;">Topics</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${effectiveItems
+                .map(
+                  (item) => `
+                  <tr data-action="nav" data-page="essay">
+                    <td class="mono" style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;">${item.date}</td>
+                    <td>
+                      ${
+                        item.kind === "essay"
+                          ? `<span class="mono" style="font-size:10.5px;color:var(--crimson);font-weight:600;text-transform:uppercase;">Essay</span>`
+                          : `<span class="status-pill ${item.badge}">${item.badge}</span>`
+                      }
+                    </td>
+                    <td>
+                      <div style="font-size:15.5px;font-weight:500;line-height:1.3;">${item.title}</div>
+                      <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.42;margin-top:2px;">${item.sub}</div>
+                    </td>
+                    <td class="mono" style="font-size:11px;color:var(--ink-muted);text-align:right;white-space:nowrap;">${item.topics.join(" · ")}</td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      } else if (state.page === "essay") {
+        const e = ESSAYS[0];
+        body = `
+          <div class="var-c-abstract-box">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <span class="mono" style="font-size:11px;color:var(--crimson);">${e.series}</span>
+              <span class="mono" style="font-size:11px;color:var(--ink-muted);">${e.date} · rev. ${e.updated} · ${e.readTime}</span>
+            </div>
+            <h1 style="font-size:25px;font-weight:500;line-height:1.22;margin:0 0 8px;">${e.title}</h1>
+            <p style="font-size:14px;line-height:1.55;color:var(--ink-soft);margin:0;">
+              <strong class="sans" style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink);">Abstract — </strong>${e.abstract}
+            </p>
+          </div>
+          ${renderEssayCore(true)}
+        `;
+      } else {
+        body = renderAboutBody();
+      }
+
+      return `<div class="var-c-wrap">${topBar}${body}</div>`;
+    }
+
+    // =========================================================================
+    // RENDER & EVENT WIRING
+    // =========================================================================
+    function render() {
+      const stage = document.getElementById("stage");
+      stage.setAttribute("data-theme", state.theme);
+
+      const app = document.getElementById("app");
+      if (state.variant === "A") app.innerHTML = renderVariantA();
+      else if (state.variant === "B") app.innerHTML = renderVariantB();
+      else app.innerHTML = renderVariantC();
+
+      const meta = VARIANTS.find((v) => v.key === state.variant);
+      document.getElementById("variantLabel").textContent = `${meta.key} (${meta.name})`;
+      document.getElementById("stateStrip").textContent =
+        `variant=${state.variant} · page=${state.page} · topic=${state.topic} · theme=${state.theme} · τ=${state.temperature.toFixed(2)}`;
+
+      syncUrlVariant();
+    }
+
+    function cycleVariant(delta) {
+      const idx = VARIANTS.findIndex((v) => v.key === state.variant);
+      const next = (idx + delta + VARIANTS.length) % VARIANTS.length;
+      state.variant = VARIANTS[next].key;
+      render();
+    }
+
+    document.getElementById("prevVariant").addEventListener("click", () => cycleVariant(-1));
+    document.getElementById("nextVariant").addEventListener("click", () => cycleVariant(1));
+
+    document.getElementById("app").addEventListener("click", (ev) => {
+      const el = ev.target.closest("[data-action]");
+      if (!el) return;
+      const action = el.getAttribute("data-action");
+      if (action === "nav") {
+        state.page = el.getAttribute("data-page");
+        state.copiedBib = false;
+        render();
+      } else if (action === "topic") {
+        state.topic = el.getAttribute("data-topic");
+        render();
+      } else if (action === "stream") {
+        state.stream = el.getAttribute("data-stream");
+        render();
+      } else if (action === "theme") {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        render();
+      } else if (action === "copy-bib") {
+        state.copiedBib = true;
+        render();
+        setTimeout(() => {
+          state.copiedBib = false;
+          render();
+        }, 1600);
+      }
+    });
+
+    document.getElementById("app").addEventListener("input", (ev) => {
+      if (ev.target.getAttribute("data-action") === "temp") {
+        state.temperature = parseFloat(ev.target.value);
+        // Update widget metrics & bars smoothly without losing slider focus
+        const { probs, entropy, maxH } = computeSoftmax(state.temperature);
+        const box = ev.target.closest(".widget-box");
+        if (box) {
+          box.querySelector(".widget-metrics").textContent =
+            `τ = ${state.temperature.toFixed(2)}  ·  H(p) = ${entropy.toFixed(2)} / ${maxH.toFixed(2)} nats`;
+          const vals = box.querySelectorAll(".bar-val");
+          const fills = box.querySelectorAll(".bar-fill");
+          probs.forEach((p, i) => {
+            vals[i].textContent = `${(p * 100).toFixed(0)}%`;
+            fills[i].style.height = `${Math.max(4, Math.round(p * 64))}px`;
+          });
+        }
+        document.getElementById("stateStrip").textContent =
+          `variant=${state.variant} · page=${state.page} · topic=${state.topic} · theme=${state.theme} · τ=${state.temperature.toFixed(2)}`;
+      }
+    });
+
+    // Keyboard ← / → variant switching (skip when an input/textarea/contenteditable is focused)
+    window.addEventListener("keydown", (ev) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) return;
+      if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        cycleVariant(-1);
+      } else if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        cycleVariant(1);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
