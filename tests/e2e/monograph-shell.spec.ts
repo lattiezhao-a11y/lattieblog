@@ -82,16 +82,22 @@ test.describe('Monograph Folio walking skeleton', () => {
     await expect(page).toHaveURL(/\/about\/?$/);
     await expect(aboutNav).toHaveAttribute('aria-current', 'page');
 
-    await expect(page.getByRole('heading', { level: 1, name: /About Lattie/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: `About ${SITE_CONFIG.author.name}` }),
+    ).toBeVisible();
     await expect(page.locator('main')).toContainText('汉语');
 
     const githubLink = page.locator(`main a[href="${SITE_CONFIG.social.github}"]`);
-    const xLink = page.locator(`main a[href="${SITE_CONFIG.social.x}"]`);
     const emailLink = page.locator(`main a[href="mailto:${SITE_CONFIG.social.email}"]`);
 
     await expect(githubLink).toBeVisible();
-    await expect(xLink).toBeVisible();
     await expect(emailLink).toBeVisible();
+    if (SITE_CONFIG.social.x) {
+      await expect(page.locator(`main a[href="${SITE_CONFIG.social.x}"]`)).toBeVisible();
+    }
+    if (SITE_CONFIG.social.homepage) {
+      await expect(page.locator(`main a[href="${SITE_CONFIG.social.homepage}"]`)).toBeVisible();
+    }
 
     const bodyText = await page.locator('body').innerText();
     expect(bodyText).not.toMatch(/\b(views|claps|likes)\b/i);

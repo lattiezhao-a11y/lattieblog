@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { SITE_CONFIG } from '../../src/site.config';
 
 const ESSAY = '/essays/geometry-of-attention/';
 const NOTE = '/notes/jensen-gap-kl/';
@@ -166,14 +167,17 @@ test.describe('Working Note showcase', () => {
 });
 
 test.describe('About template', () => {
-  test('presents bio, interests, typographic colophon, and centralized links', async ({ page }) => {
+  test('presents bio, profile facts, interests, tech stack, typographic colophon, and centralized links', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/about/');
     const article = page.locator('main article');
-    await expect(article.getByRole('heading', { level: 1 })).toHaveText(/About Lattie/);
+    await expect(article.getByRole('heading', { level: 1 })).toHaveText(`About ${SITE_CONFIG.author.name}`);
+    await expect(article).toContainText(SITE_CONFIG.author.role);
+    await expect(article.getByRole('region', { name: 'Profile' })).toContainText(SITE_CONFIG.author.facts[0].text);
     for (const d of ['CS', 'AI', 'Math']) {
       await expect(article.locator('.folio-interest-tag', { hasText: new RegExp(`^${d}$`) })).toBeVisible();
     }
+    await expect(article.getByRole('region', { name: 'Tech Stack' })).toContainText('PyTorch');
     const colophon = article.getByRole('region', { name: 'Colophon' });
     await expect(colophon).toContainText('Monograph Folio');
     const specimen = colophon.locator('dl');
@@ -182,8 +186,14 @@ test.describe('About template', () => {
     await expect(specimen).toContainText('JetBrains Mono');
     await expect(specimen).toContainText('Editorial Crimson');
     const links = article.getByRole('navigation', { name: 'Elsewhere' });
-    for (const name of [/GitHub/, /X \/ Twitter/, /RSS/, /Atom/]) {
+    for (const name of [/GitHub/, /RSS/, /Atom/]) {
       await expect(links.getByRole('link', { name })).toBeVisible();
+    }
+    if (SITE_CONFIG.social.homepage) {
+      await expect(links.getByRole('link', { name: /Aero Garden/ })).toBeVisible();
+    }
+    if (SITE_CONFIG.social.x) {
+      await expect(links.getByRole('link', { name: /X \/ Twitter/ })).toBeVisible();
     }
     expect(errors).toEqual([]);
   });

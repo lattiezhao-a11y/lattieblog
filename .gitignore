@@ -9,4 +9,5 @@ playwright/.cache/
 *.log
 .env
 .env.*
+.env.personal
 !.env.example

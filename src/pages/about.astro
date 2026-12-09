@@ -15,6 +15,7 @@ const typeSpecimen = [
 <BaseLayout title="About" description={`About ${author.name} — background, research interests, and contact links.`}>
   <article class="folio-column">
     <h1 class="folio-page-title">About {author.name}</h1>
+    {author.role && <p class="folio-about-role">{author.role}</p>}
 
     {
       author.bio.map((paragraph, index) => (
@@ -22,7 +23,21 @@ const typeSpecimen = [
       ))
     }
 
-    <section aria-labelledby="interests-heading">
+    <section class="folio-about-section" aria-labelledby="profile-heading">
+      <h2 id="profile-heading" class="folio-section-label">Profile</h2>
+      <dl class="folio-specimen">
+        {
+          author.facts.map((fact) => (
+            <div class="folio-specimen-row">
+              <dt>{fact.label}</dt>
+              <dd>{fact.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="folio-about-section" aria-labelledby="interests-heading">
       <h2 id="interests-heading" class="folio-section-label">Research Interests</h2>
       <ul class="folio-interest-list">
         {
@@ -36,7 +51,21 @@ const typeSpecimen = [
       </ul>
     </section>
 
-    <section aria-labelledby="colophon-heading">
+    <section class="folio-about-section" aria-labelledby="stack-heading">
+      <h2 id="stack-heading" class="folio-section-label">Tech Stack</h2>
+      <dl class="folio-specimen">
+        {
+          author.stack.map((group) => (
+            <div class="folio-specimen-row">
+              <dt>{group.label}</dt>
+              <dd class="folio-stack-items">{group.items.join(' · ')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="folio-about-section" aria-labelledby="colophon-heading">
       <h2 id="colophon-heading" class="folio-section-label">Colophon</h2>
       <p class="folio-prose-soft folio-colophon-lede">
         Set in the <em>Monograph Folio</em> style: a single centered reading column with Tufte margin notes, compiled
@@ -56,7 +85,8 @@ const typeSpecimen = [
 
     <nav class="folio-social-row" aria-label="Elsewhere">
       <a href={social.github} rel="me noopener noreferrer" target="_blank">GitHub ↗</a>
-      <a href={social.x} rel="me noopener noreferrer" target="_blank">X / Twitter ↗</a>
+      {social.homepage && <a href={social.homepage} rel="me noopener noreferrer" target="_blank">Aero Garden ↗</a>}
+      {social.x && <a href={social.x} rel="me noopener noreferrer" target="_blank">X / Twitter ↗</a>}
       <a href={`mailto:${social.email}`}>{social.email}</a>
       <a href={withBase(social.rss)}>RSS Feed</a>
       <a href={withBase(social.atom)}>Atom Feed</a>

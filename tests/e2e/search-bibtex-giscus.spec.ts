@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { generateBibtex } from '../../src/lib/bibtex';
+import { SITE_CONFIG, buildCanonicalUrl } from '../../src/site.config';
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -140,14 +142,12 @@ test.describe('BibTeX citation', () => {
 
     const cite = page.getByRole('region', { name: /Cite this essay/i });
     await expect(cite).toBeVisible();
-    const expected = [
-      '@misc{lattie2026information,',
-      '  author = {Lattie},',
-      '  title  = {The Information Geometry of Softmax Attention},',
-      '  year   = {2026},',
-      '  url    = {https://lattie.example.com/essays/geometry-of-attention/}',
-      '}',
-    ].join('\n');
+    const expected = generateBibtex({
+      author: SITE_CONFIG.author.name,
+      title: 'The Information Geometry of Softmax Attention',
+      publishedAt: new Date('2026-11-18T00:00:00Z'),
+      url: buildCanonicalUrl('/essays/geometry-of-attention/'),
+    });
     await expect(cite.locator('pre')).toHaveText(expected);
 
     const copy = cite.getByRole('button', { name: /Copy BibTeX/i });

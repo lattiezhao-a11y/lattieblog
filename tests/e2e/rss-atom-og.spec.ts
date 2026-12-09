@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { SITE_CONFIG } from '../../src/site.config';
 
 const DIST = path.resolve(process.cwd(), 'dist');
-const SITE_URL = 'https://lattie.example.com';
+const SITE_URL = SITE_CONFIG.url.replace(/\/+$/, '');
+const SITE_TITLE = SITE_CONFIG.title;
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const DRAFT_TITLES = ['Unpublished Draft: Higher-Order Mirror Descent', 'Unpublished Draft Sketch on Measure Transport'];
 
@@ -98,19 +100,19 @@ test.describe('RSS & Atom feeds and OpenGraph cards', () => {
   });
 
   const metaCases = [
-    { route: '/', type: 'website', image: '/og/default.png', title: 'Lattie' },
-    { route: '/about/', type: 'website', image: '/og/default.png', title: 'About · Lattie' },
+    { route: '/', type: 'website', image: '/og/default.png', title: SITE_TITLE },
+    { route: '/about/', type: 'website', image: '/og/default.png', title: `About · ${SITE_TITLE}` },
     {
       route: '/essays/geometry-of-attention/',
       type: 'article',
       image: '/og/essays/geometry-of-attention.png',
-      title: 'The Information Geometry of Softmax Attention · Lattie',
+      title: `The Information Geometry of Softmax Attention · ${SITE_TITLE}`,
     },
     {
       route: '/notes/jensen-gap-kl/',
       type: 'article',
       image: '/og/notes/jensen-gap-kl.png',
-      title: 'A Two-Line Proof of the Variational Representation of KL Divergence · Lattie',
+      title: `A Two-Line Proof of the Variational Representation of KL Divergence · ${SITE_TITLE}`,
     },
   ];
 

@@ -319,6 +319,23 @@
   margin: 0 0 14px;
 }
 
+.folio-about-role {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--crimson);
+  margin: -6px 0 16px;
+}
+
+.folio-about-section {
+  margin-top: 26px;
+}
+
+.folio-stack-items {
+  font-family: var(--font-mono);
+  font-size: 13px !important;
+}
+
 .folio-prose {
   font-size: 16.5px;
   line-height: 1.72;

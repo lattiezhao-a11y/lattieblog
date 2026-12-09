@@ -16,7 +16,9 @@ function cloneConfig(): SiteConfig {
       ...SITE_CONFIG.author,
       epigraph: { ...SITE_CONFIG.author.epigraph },
       bio: [...SITE_CONFIG.author.bio],
+      facts: SITE_CONFIG.author.facts.map((fact) => ({ ...fact })),
       interests: [...SITE_CONFIG.author.interests],
+      stack: SITE_CONFIG.author.stack.map((group) => ({ ...group, items: [...group.items] })),
     },
     nav: SITE_CONFIG.nav.map((item) => ({ ...item })),
     social: { ...SITE_CONFIG.social },
@@ -63,8 +65,16 @@ describe('centralized site configuration', () => {
     expect(validateSiteConfig(badEmail).valid).toBe(false);
   });
 
-  it('treats shipped placeholder Giscus identifiers as unconfigured and real identifiers as configured', () => {
-    expect(isGiscusConfigured(SITE_CONFIG.giscus)).toBe(false);
+  it('treats placeholder Giscus identifiers as unconfigured and real identifiers as configured', () => {
+    expect(
+      isGiscusConfigured({
+        ...SITE_CONFIG.giscus,
+        repo: 'YOUR_GITHUB_USER/YOUR_REPO',
+        repoId: 'YOUR_GISCUS_REPO_ID',
+        category: 'Announcements',
+        categoryId: 'YOUR_GISCUS_CATEGORY_ID',
+      }),
+    ).toBe(false);
 
     expect(
       isGiscusConfigured({
@@ -75,6 +85,12 @@ describe('centralized site configuration', () => {
         categoryId: 'DIC_kwDOExample456',
       }),
     ).toBe(true);
+  });
+
+  it('includes Lattie Zhao profile facts and tech stack from portfolio metadata', () => {
+    expect(SITE_CONFIG.author.name).toBe('Lattie Zhao');
+    expect(SITE_CONFIG.author.facts.length).toBeGreaterThanOrEqual(6);
+    expect(SITE_CONFIG.author.stack.length).toBeGreaterThanOrEqual(5);
   });
 
   it('builds canonical URLs cleanly with or without trailing slash on site URL', () => {

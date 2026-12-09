@@ -5,7 +5,8 @@ export interface NavItem {
 
 export interface SocialLinks {
   github: string;
-  x: string;
+  x?: string;
+  homepage?: string;
   email: string;
   rss: string;
   atom: string;
@@ -29,15 +30,28 @@ export interface AuthorInterest {
   summary: string;
 }
 
+export interface AuthorFact {
+  label: string;
+  text: string;
+}
+
+export interface TechStackGroup {
+  label: string;
+  items: string[];
+}
+
 export interface AuthorProfile {
   name: string;
+  role: string;
   epigraph: {
     prefix: string;
     highlight: string;
     suffix: string;
   };
   bio: string[];
+  facts: AuthorFact[];
   interests: AuthorInterest[];
+  stack: TechStackGroup[];
 }
 
 export interface SiteConfig {
@@ -61,10 +75,11 @@ export const SITE_CONFIG: SiteConfig = {
   title: 'Lattie',
   subtitle: 'Essays & working notes on computer science, artificial intelligence, and mathematics',
   description: 'Personal academic publication on computer science, artificial intelligence, and mathematics.',
-  url: 'https://lattie.example.com',
+  url: 'https://lattiezhao-a11y.github.io',
   locale: 'en-US',
   author: {
-    name: 'Lattie',
+    name: 'Lattie Zhao',
+    role: 'Computer Science Student · Karlsruhe Institute of Technology (KIT)',
     epigraph: {
       prefix: 'A quiet notebook on ',
       highlight: 'algorithms, learning theory, and mathematical structure',
@@ -74,19 +89,34 @@ export const SITE_CONFIG: SiteConfig = {
       'I write here to sharpen my own understanding of computer science, artificial intelligence, and mathematics. Longer pieces live under Essays once an argument settles into a clear narrative; half-formed derivations, paper annotations, and intuitions live in Notes.',
       'Occasionally a stray Chinese remark appears when an idea is clearer in 汉语—the typography is tuned to keep both scripts calm on the page.',
     ],
+    facts: [
+      { label: 'Focus', text: 'Embedded systems, edge AI / TinyML, computer architecture and large language models (LLMs)' },
+      { label: 'Interest', text: 'Running LLMs on resource-constrained devices: quantization and compression, inference acceleration, and private on-device deployment' },
+      { label: 'Approach', text: 'Building tools that solve my own problems, and understanding systems from the hardware up' },
+      { label: 'Currently', text: 'Trying to build fun little tools with microcontrollers' },
+      { label: 'Open to', text: 'Internships, student assistant (HiWi) positions and open-source collaboration' },
+      { label: 'This page', text: 'A collection of my GitHub projects, as I learn from and contribute to open source' },
+    ],
     interests: [
       {
         discipline: 'CS',
-        summary: 'Programming language semantics, compiler intermediate representations, and cache-oblivious systems.',
+        summary: 'Embedded systems, computer architecture, compiler intermediate representations, and cache-oblivious systems.',
       },
       {
         discipline: 'AI',
-        summary: 'Optimization dynamics, information geometry of attention, and implicit bias in deep learning.',
+        summary: 'Edge AI / TinyML, on-device LLM quantization and inference acceleration, optimization dynamics, and information geometry.',
       },
       {
         discipline: 'Math',
         summary: 'Convex duality, probability on manifolds, and variational bounds.',
       },
+    ],
+    stack: [
+      { label: 'Languages', items: ['Python', 'C', 'Java', 'Go', 'SQL', 'Assembly'] },
+      { label: 'AI & LLM', items: ['PyTorch', 'Ollama', 'LLM APIs'] },
+      { label: 'Embedded', items: ['STM32', 'ESP32', 'Raspberry Pi', 'Linux'] },
+      { label: 'Web & App', items: ['HTML', 'CSS', 'JavaScript', 'Flutter'] },
+      { label: 'Tools', items: ['Git & GitHub', 'Docker', 'LaTeX', 'Markdown'] },
     ],
   },
   nav: [
@@ -96,15 +126,16 @@ export const SITE_CONFIG: SiteConfig = {
     { label: 'About', href: '/about/' },
   ],
   social: {
-    github: 'https://github.com/your-github-handle',
+    github: 'https://github.com/lattiezhao-a11y',
+    homepage: 'https://lattiezhao-a11y.github.io/',
     x: 'https://x.com/your-x-handle',
     email: 'hello@lattie.example.com',
     rss: '/rss.xml',
     atom: '/atom.xml',
   },
   giscus: {
-    repo: 'YOUR_GITHUB_USER/YOUR_REPO',
-    repoId: 'YOUR_GISCUS_REPO_ID',
+    repo: 'lattiezhao-a11y/lattieblog',
+    repoId: 'R_kgDOWNLaZg',
     category: 'Announcements',
     categoryId: 'YOUR_GISCUS_CATEGORY_ID',
     mapping: 'pathname',
