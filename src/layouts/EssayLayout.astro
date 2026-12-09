@@ -4,6 +4,7 @@ import BibTeXCitation from '../components/BibTeXCitation.astro';
 import GiscusComments from '../components/GiscusComments.astro';
 import SeriesNav from '../components/SeriesNav.astro';
 import TagList from '../components/TagList.astro';
+import AcademicEnhancements from '../components/AcademicEnhancements.astro';
 import BaseLayout from './BaseLayout.astro';
 import type { PublishedEssay } from '../lib/collections';
 import { getOgImagePath } from '../lib/og-card';
@@ -56,6 +57,7 @@ const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : 
     <div class="folio-article-prose">
       <slot />
     </div>
+    <AcademicEnhancements />
 
     <BibTeXCitation
       title={essay.data.title}
