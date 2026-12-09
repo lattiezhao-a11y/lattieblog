@@ -81,9 +81,9 @@ export const SITE_CONFIG: SiteConfig = {
     name: 'Lattie Zhao',
     role: 'Computer Science Student · Karlsruhe Institute of Technology (KIT)',
     epigraph: {
-      prefix: 'A quiet notebook on ',
-      highlight: 'algorithms, learning theory, and mathematical structure',
-      suffix: '—written slowly, revised openly.',
+      prefix: 'Notes toward understanding ',
+      highlight: 'hardware, edge AI, and the math underneath',
+      suffix: '—built by hand, revised openly.',
     },
     bio: [
       'I write here to sharpen my own understanding of computer science, artificial intelligence, and mathematics. Longer pieces live under Essays once an argument settles into a clear narrative; half-formed derivations, paper annotations, and intuitions live in Notes.',
@@ -128,8 +128,8 @@ export const SITE_CONFIG: SiteConfig = {
   social: {
     github: 'https://github.com/lattiezhao-a11y',
     homepage: 'https://lattiezhao-a11y.github.io/',
-    x: 'https://x.com/your-x-handle',
-    email: 'hello@lattie.example.com',
+    x: 'https://x.com/lattie114?s=11',
+    email: 'ufhya@student.kit.edu',
     rss: '/rss.xml',
     atom: '/atom.xml',
   },
