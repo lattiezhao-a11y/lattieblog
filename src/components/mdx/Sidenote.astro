@@ -1,0 +1,48 @@
+---
+/**
+ * Tufte sidenote for MDX. Numbered sequentially per page; rendered in the
+ * right margin of the Essay reading spread on wide viewports and as a
+ * marker-toggled inline annotation everywhere else.
+ */
+import '../../styles/sidenotes.css';
+import { nextSidenoteNumber } from '../../lib/reading-spread';
+
+const number = nextSidenoteNumber(Astro.locals);
+const bodyId = `sidenote-${number}`;
+---
+
+<span class="sidenote" data-sidenote><button type="button" class="sidenote-marker" data-sidenote-marker aria-label={`Sidenote ${number}`} aria-expanded="false" aria-controls={bodyId}>{number}</button><span class="sidenote-body" id={bodyId} role="note" data-sidenote-body><span class="sidenote-number" aria-hidden="true">{number}</span><slot /></span></span>
+
+<script>
+  const WIDE_SPREAD_QUERY = '(min-width: 1120px)';
+
+  function setupSidenotes() {
+    const wide = window.matchMedia(WIDE_SPREAD_QUERY);
+    const markers = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-sidenote-marker]'),
+    );
+
+    // Inside the wide reading spread every note is permanently shown in the margin.
+    const isPinnedOpen = (marker: HTMLButtonElement) =>
+      wide.matches && marker.closest('[data-reading-spread]') !== null;
+
+    const sync = () => {
+      for (const marker of markers) {
+        const open = isPinnedOpen(marker) || marker.closest('[data-sidenote]')?.hasAttribute('data-open');
+        marker.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+    };
+
+    for (const marker of markers) {
+      marker.addEventListener('click', () => {
+        if (isPinnedOpen(marker)) return;
+        marker.closest('[data-sidenote]')?.toggleAttribute('data-open');
+        sync();
+      });
+    }
+    wide.addEventListener('change', sync);
+    sync();
+  }
+
+  setupSidenotes();
+</script>

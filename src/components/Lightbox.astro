@@ -1,0 +1,65 @@
+---
+/**
+ * Click-to-zoom viewer for article figures. Every image inside an article's
+ * prose (`[data-prose]`) becomes a keyboard-reachable trigger that opens a
+ * modal dialog, dismissed by Escape, the close button, or a backdrop click.
+ */
+import '../styles/lightbox.css';
+---
+
+<dialog class="lightbox" aria-label="Figure viewer" data-lightbox>
+  <figure class="lightbox-figure">
+    <img class="lightbox-image" alt="" data-lightbox-image />
+    <figcaption class="lightbox-caption" data-lightbox-caption></figcaption>
+  </figure>
+  <button type="button" class="lightbox-close" aria-label="Close figure" data-lightbox-close>
+    ×
+  </button>
+</dialog>
+
+<script>
+  function setupLightbox() {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+    const viewerImage = dialog?.querySelector<HTMLImageElement>('[data-lightbox-image]');
+    const caption = dialog?.querySelector<HTMLElement>('[data-lightbox-caption]');
+    if (!dialog || !viewerImage || !caption) return;
+
+    let lastTrigger: HTMLElement | null = null;
+
+    const open = (image: HTMLImageElement, trigger: HTMLElement) => {
+      lastTrigger = trigger;
+      viewerImage.src = image.currentSrc || image.src;
+      viewerImage.alt = image.alt;
+      caption.textContent = image.alt;
+      caption.hidden = image.alt.length === 0;
+      dialog.showModal();
+    };
+
+    const images = document.querySelectorAll<HTMLImageElement>('[data-prose] img');
+    for (const image of images) {
+      if (image.closest('a, button')) continue;
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'lightbox-trigger';
+      trigger.setAttribute(
+        'aria-label',
+        image.alt ? `Enlarge figure: ${image.alt}` : 'Enlarge figure',
+      );
+      image.replaceWith(trigger);
+      trigger.appendChild(image);
+      trigger.addEventListener('click', () => open(image, trigger));
+    }
+
+    dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      if (!target.closest('.lightbox-image, .lightbox-caption, .lightbox-close')) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      viewerImage.removeAttribute('src');
+      lastTrigger?.focus();
+    });
+  }
+
+  setupLightbox();
+</script>

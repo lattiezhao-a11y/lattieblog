@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import { academicComponents } from '../../components/academic';
+import Sidenote from '../../components/mdx/Sidenote.astro';
 import NoteLayout from '../../layouts/NoteLayout.astro';
 import { getPublishedNotes, type PublishedNote } from '../../lib/collections';
 
@@ -21,5 +22,5 @@ const { Content } = await render(note);
 ---
 
 <NoteLayout note={note}>
-  <Content components={academicComponents} />
+  <Content components={{ ...academicComponents, Sidenote }} />
 </NoteLayout>

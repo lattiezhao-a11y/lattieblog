@@ -2,7 +2,10 @@
 import type { MarkdownHeading } from 'astro';
 import BibTeXCitation from '../components/BibTeXCitation.astro';
 import GiscusComments from '../components/GiscusComments.astro';
+import Lightbox from '../components/Lightbox.astro';
+import '../styles/spread.css';
 import SeriesNav from '../components/SeriesNav.astro';
+import TableOfContents from '../components/TableOfContents.astro';
 import TagList from '../components/TagList.astro';
 import AcademicEnhancements from '../components/AcademicEnhancements.astro';
 import BaseLayout from './BaseLayout.astro';
@@ -16,7 +19,7 @@ interface Props {
   headings?: MarkdownHeading[];
 }
 
-const { essay, seriesNav } = Astro.props;
+const { essay, seriesNav, headings = [] } = Astro.props;
 const publishedIso = formatIsoDate(essay.data.publishedAt);
 const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : null;
 ---
@@ -32,7 +35,7 @@ const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : 
     {essay.data.updatedAt && <meta property="article:modified_time" content={essay.data.updatedAt.toISOString()} />}
     {essay.data.topics.map((topic) => <meta property="article:section" content={topic} />)}
   </Fragment>
-  <article class="folio-article" data-track="essay" data-pagefind-body>
+  <article class="folio-article reading-spread" data-track="essay" data-reading-spread data-pagefind-body>
     <header class="folio-article-header">
       {
         essay.data.series && (
@@ -54,24 +57,25 @@ const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : 
       <TagList tags={essay.data.tags} />
     </header>
 
-    <div class="folio-article-prose">
+    <TableOfContents headings={headings} />
+
+    <div class="folio-article-prose spread-prose" data-prose>
       <slot />
     </div>
-    <AcademicEnhancements />
-
-    <BibTeXCitation
-      title={essay.data.title}
-      publishedAt={essay.data.publishedAt}
-      pathname={`/essays/${essay.slug}/`}
-    />
 
     <footer class="folio-article-footer" data-pagefind-ignore>
+      <AcademicEnhancements />
+      <BibTeXCitation
+        title={essay.data.title}
+        publishedAt={essay.data.publishedAt}
+        pathname={`/essays/${essay.slug}/`}
+      />
       <SeriesNav seriesNav={seriesNav} />
       <p class="folio-back-link">
         <a href="/essays/">← All Essays</a>
       </p>
+      <GiscusComments enabled={essay.data.comments} />
     </footer>
-
-    <GiscusComments enabled={essay.data.comments} />
   </article>
+  <Lightbox />
 </BaseLayout>
