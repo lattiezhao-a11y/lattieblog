@@ -107,13 +107,9 @@ test.describe('Monograph Folio shell, epigraph indent, and clean About profile',
 
     const colophon = article.getByRole('region', { name: 'Colophon' });
     await expect(colophon).toBeVisible();
-    await expect(colophon).not.toContainText(/Monograph Folio/i);
-    await expect(colophon).toContainText('汉语');
-    const specimen = colophon.locator('dl');
-    await expect(specimen).toContainText('Newsreader');
-    await expect(specimen).toContainText('Inter');
-    await expect(specimen).toContainText('JetBrains Mono');
-    await expect(specimen).toContainText('Editorial Crimson');
+    await expect(colophon).toContainText('Built with Astro and MDX, deployed on GitHub Pages.');
+    await expect(colophon).not.toContainText(/Monograph Folio|汉语/i);
+    await expect(colophon.locator('dl')).toHaveCount(0);
 
     const links = article.getByRole('navigation', { name: 'Elsewhere' });
     await expect(links.locator(`a[href="${SITE_CONFIG.social.github}"]`)).toBeVisible();

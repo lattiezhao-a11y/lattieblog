@@ -1,15 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_CONFIG, withBase } from '../site.config';
+import { SITE_CONFIG } from '../site.config';
 
 const { author, social } = SITE_CONFIG;
-
-const typeSpecimen = [
-  { role: 'Body', value: 'Newsreader, self-hosted; falls back to a CJK serif (Songti SC / Noto Serif SC) for occasional 汉语 phrases.' },
-  { role: 'Metadata', value: 'Inter, for dates, labels, and navigation.' },
-  { role: 'Notation', value: 'JetBrains Mono for code; KaTeX typesets mathematics at build time.' },
-  { role: 'Palette', value: 'Warm Paper by day, Warm Ink by night, with a single Editorial Crimson accent.' },
-];
 ---
 
 <BaseLayout title="About" description={`About ${author.name} — background, research interests, and contact links.`}>
@@ -68,19 +61,8 @@ const typeSpecimen = [
     <section class="folio-about-section" aria-labelledby="colophon-heading">
       <h2 id="colophon-heading" class="folio-section-label">Colophon</h2>
       <p class="folio-prose-soft folio-colophon-lede">
-        A quiet single-column static notebook with Tufte margin notes, compiled into static HTML. Pages ship no
-        framework JavaScript unless an essay embeds an interactive figure.
+        Built with Astro and MDX, deployed on GitHub Pages.
       </p>
-      <dl class="folio-specimen">
-        {
-          typeSpecimen.map((entry) => (
-            <div class="folio-specimen-row">
-              <dt>{entry.role}</dt>
-              <dd>{entry.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
     </section>
 
     <nav class="folio-social-row" aria-label="Elsewhere">
@@ -88,8 +70,6 @@ const typeSpecimen = [
       {social.homepage && <a href={social.homepage} rel="me noopener noreferrer" target="_blank">Aero Garden ↗</a>}
       {social.x && <a href={social.x} rel="me noopener noreferrer" target="_blank">X / Twitter ↗</a>}
       <a href={`mailto:${social.email}`}>{social.email}</a>
-      <a href={withBase(social.rss)}>RSS Feed</a>
-      <a href={withBase(social.atom)}>Atom Feed</a>
     </nav>
   </article>
 </BaseLayout>

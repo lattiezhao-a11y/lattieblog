@@ -96,17 +96,18 @@ test.describe('RSS & Atom feeds and OpenGraph cards', () => {
     });
   }
 
-  test('footer and About page expose visible RSS and Atom links', async ({ page }) => {
+  test('footer and About page hide visible RSS and Atom links while keeping head auto-discovery', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/');
     const footer = page.locator('footer.folio-footer');
-    await expect(footer.getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/rss.xml');
-    await expect(footer.getByRole('link', { name: 'Atom' })).toHaveAttribute('href', '/atom.xml');
+    await expect(footer.locator('a[href$="/rss.xml"]')).toHaveCount(0);
+    await expect(footer.locator('a[href$="/atom.xml"]')).toHaveCount(0);
+    await expect(footer).not.toContainText('Subscribe:');
 
     await page.goto('/about/');
     const article = page.locator('main article');
-    await expect(article.getByRole('link', { name: /RSS/ })).toHaveAttribute('href', '/rss.xml');
-    await expect(article.getByRole('link', { name: /Atom/ })).toHaveAttribute('href', '/atom.xml');
+    await expect(article.locator('a[href$="/rss.xml"]')).toHaveCount(0);
+    await expect(article.locator('a[href$="/atom.xml"]')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });
