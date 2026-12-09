@@ -10,6 +10,15 @@ const isHome = isNavItemActive('/', currentPath);
   <div class="folio-tools">
     <button
       type="button"
+      class="folio-icon-btn folio-search-trigger"
+      data-search-trigger
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Meta+K Control+K /"
+    >
+      <span aria-hidden="true">⌕</span> Search <kbd class="folio-kbd" data-search-shortcut>⌘K</kbd>
+    </button>
+    <button
+      type="button"
       class="folio-icon-btn"
       data-theme-toggle
       aria-pressed="false"

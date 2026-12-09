@@ -4,10 +4,10 @@
 
 **Blocked by:** 02: Dual-Track Content Collections, Home Index & Essays/Notes Archives
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Build pipeline generates Pagefind search index over published Essays and Notes (excluding drafts)
-- [ ] Pressing `⌘K` / `Ctrl+K` or `/` (outside text inputs) or clicking the header search button opens the search modal, queries Pagefind offline, and navigates to matching entries
-- [ ] Essays display an auto-generated `@misc` BibTeX citation block with a working Copy button and confirmation feedback; Vitest verifies BibTeX formatting and special character escaping
-- [ ] Giscus wrapper honors per-post `comments: false` opt-out and handles placeholder config cleanly without console errors or broken iframes
-- [ ] Playwright verifies search modal keyboard behavior, live search hits, BibTeX copy, and comment toggle behavior
+- [x] Build pipeline generates Pagefind search index over published Essays and Notes (excluding drafts)
+- [x] Pressing `⌘K` / `Ctrl+K` or `/` (outside text inputs) or clicking the header search button opens the search modal, queries Pagefind offline, and navigates to matching entries
+- [x] Essays display an auto-generated `@misc` BibTeX citation block with a working Copy button and confirmation feedback; Vitest verifies BibTeX formatting and special character escaping
+- [x] Giscus wrapper honors per-post `comments: false` opt-out and handles placeholder config cleanly without console errors or broken iframes
+- [x] Playwright verifies search modal keyboard behavior, live search hits, BibTeX copy, and comment toggle behavior

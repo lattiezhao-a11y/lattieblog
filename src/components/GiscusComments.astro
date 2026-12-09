@@ -1,0 +1,61 @@
+---
+import { getGiscusTheme, resolveGiscusEmbed } from '../lib/giscus';
+import { SITE_CONFIG } from '../site.config';
+
+interface Props {
+  enabled: boolean;
+}
+
+const embed = resolveGiscusEmbed(Astro.props.enabled, SITE_CONFIG.giscus);
+const themes = { light: getGiscusTheme('light'), dark: getGiscusTheme('dark') };
+---
+
+{
+  embed.kind !== 'disabled' && (
+    <section class="folio-comments" aria-labelledby="folio-comments-heading" data-pagefind-ignore>
+      <h2 id="folio-comments-heading" class="folio-comments-label">Discussion</h2>
+      {embed.kind === 'unconfigured' ? (
+        <p class="folio-comments-notice">
+          Comments are enabled for this entry, but Giscus is not configured yet. Set the
+          repository and category IDs in <code>src/site.config.ts</code> to load the discussion
+          thread.
+        </p>
+      ) : (
+        <div class="folio-comments-thread" data-giscus-host data-giscus-attrs={JSON.stringify(embed.attributes)} />
+      )}
+    </section>
+  )
+}
+
+{
+  embed.kind === 'embed' && (
+    <script is:inline define:vars={{ themes }}>
+      (function () {
+        var host = document.querySelector('[data-giscus-host]');
+        if (!host) return;
+        function currentTheme() {
+          return document.documentElement.getAttribute('data-theme') === 'dark' ? themes.dark : themes.light;
+        }
+        var attrs = JSON.parse(host.getAttribute('data-giscus-attrs') || '{}');
+        var script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        Object.keys(attrs).forEach(function (key) {
+          script.setAttribute(key, attrs[key]);
+        });
+        script.setAttribute('data-theme', currentTheme());
+        host.appendChild(script);
+
+        new MutationObserver(function () {
+          var frame = document.querySelector('iframe.giscus-frame');
+          if (!frame || !frame.contentWindow) return;
+          frame.contentWindow.postMessage(
+            { giscus: { setConfig: { theme: currentTheme() } } },
+            'https://giscus.app'
+          );
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      })();
+    </script>
+  )
+}
