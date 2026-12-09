@@ -1,0 +1,99 @@
+---
+---
+
+<script is:inline>
+  (function () {
+    var topicButtons = Array.prototype.slice.call(document.querySelectorAll('[data-topic-chip]'));
+    var statusButtons = Array.prototype.slice.call(document.querySelectorAll('[data-maturity-chip]'));
+    var items = Array.prototype.slice.call(document.querySelectorAll('[data-filter-item]'));
+    var emptyBlocks = Array.prototype.slice.call(document.querySelectorAll('[data-filter-empty]'));
+    var resetButtons = Array.prototype.slice.call(document.querySelectorAll('[data-filter-reset]'));
+    var countEl = document.querySelector('[data-results-count]');
+
+    if (!items.length && !topicButtons.length && !statusButtons.length) return;
+
+    var validTopics = ['ALL', 'CS', 'AI', 'Math'];
+    var validStatuses = ['ALL', 'seed', 'budding', 'evergreen'];
+
+    var params = new URLSearchParams(window.location.search);
+    var initialTopic = params.get('topic') || 'ALL';
+    var initialStatus = params.get('status') || 'ALL';
+
+    var activeTopic = validTopics.indexOf(initialTopic) !== -1 ? initialTopic : 'ALL';
+    var activeStatus = validStatuses.indexOf(initialStatus) !== -1 ? initialStatus : 'ALL';
+
+    function syncChips(buttons, attr, activeValue) {
+      buttons.forEach(function (btn) {
+        var val = btn.getAttribute(attr);
+        var isActive = val === activeValue;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    function applyFilters() {
+      syncChips(topicButtons, 'data-topic-chip', activeTopic);
+      syncChips(statusButtons, 'data-maturity-chip', activeStatus);
+
+      var totalVisible = 0;
+      var bucketCounts = {};
+
+      items.forEach(function (item) {
+        var rawTopics = item.getAttribute('data-topics') || '';
+        var itemTopics = rawTopics ? rawTopics.split(',') : [];
+        var itemStatus = item.getAttribute('data-status') || '';
+        var bucket = item.getAttribute('data-filter-bucket') || 'default';
+
+        if (!(bucket in bucketCounts)) {
+          bucketCounts[bucket] = 0;
+        }
+
+        var matchesTopic = activeTopic === 'ALL' || itemTopics.indexOf(activeTopic) !== -1;
+        var matchesStatus = activeStatus === 'ALL' || itemStatus === activeStatus;
+        var visible = matchesTopic && matchesStatus;
+
+        item.hidden = !visible;
+        if (visible) {
+          totalVisible += 1;
+          bucketCounts[bucket] += 1;
+        }
+      });
+
+      emptyBlocks.forEach(function (block) {
+        var targetBucket = block.getAttribute('data-filter-empty') || 'default';
+        var count = targetBucket in bucketCounts ? bucketCounts[targetBucket] : totalVisible;
+        block.hidden = count > 0;
+      });
+
+      if (countEl) {
+        var noun = countEl.getAttribute('data-results-noun') || 'entry';
+        var plural = totalVisible === 1 ? noun : noun + 's';
+        countEl.textContent = totalVisible + ' of ' + items.length + ' ' + plural;
+      }
+    }
+
+    topicButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeTopic = btn.getAttribute('data-topic-chip') || 'ALL';
+        applyFilters();
+      });
+    });
+
+    statusButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeStatus = btn.getAttribute('data-maturity-chip') || 'ALL';
+        applyFilters();
+      });
+    });
+
+    resetButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeTopic = 'ALL';
+        activeStatus = 'ALL';
+        applyFilters();
+      });
+    });
+
+    applyFilters();
+  })();
+</script>

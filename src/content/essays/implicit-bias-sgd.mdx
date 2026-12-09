@@ -1,0 +1,29 @@
+---
+title: "Why Large-Step SGD Prefers Flat Minima Without Regularization"
+abstract: "Edge-of-stability dynamics, quadratic approximations along the top Hessian eigenvector, and a minimal empirical sanity check."
+publishedAt: 2026-08-27
+updatedAt: 2026-09-02
+topics:
+  - AI
+  - Math
+tags:
+  - optimization
+  - deep-learning
+  - linear-algebra
+series:
+  name: "Geometry of Deep Learning"
+  order: 1
+featured: true
+comments: true
+draft: false
+---
+
+## Stability Thresholds Along Sharp Directions
+
+Classical gradient descent theory assumes step sizes remain strictly below twice the reciprocal of the largest Hessian eigenvalue. In deep networks, however, training routinely operates right around—and slightly above—that threshold, a regime known as the edge of stability.
+
+Instability along sharp directions is not merely a numerical failure mode to damp out; rather, non-monotonic oscillations push iterates sideways along curved valleys until the top eigenvalue drops into a region where updates can settle.
+
+## Quadratic Local Geometry
+
+Expanding the loss locally around a valley floor reveals why step size acts as an implicit curvature filter. Sharp directions amplify overshoot and inject directional variance, whereas flat directions drift steadily down the valley floor without triggering divergence.

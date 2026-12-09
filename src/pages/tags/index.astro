@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedTags } from '../../lib/collections';
+
+const tags = await getPublishedTags();
+---
+
+<BaseLayout title="Tags" description="Browse essays and working notes grouped by subject tag.">
+  <section class="folio-column">
+    <h1 class="folio-page-title">Tags</h1>
+    <p class="folio-prose-soft">
+      Fine-grained threads connecting published Essays and Working Notes.
+    </p>
+
+    {
+      tags.length > 0 ? (
+        <ul class="folio-tag-cloud" aria-label="All published tags">
+          {tags.map((tag) => (
+            <li>
+              <a href={`/tags/${tag.slug}/`} class="folio-tag-link">
+                #{tag.slug}
+                <span class="folio-tag-count">({tag.totalCount})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="folio-empty-card">No tags published yet.</div>
+      )
+    }
+  </section>
+</BaseLayout>

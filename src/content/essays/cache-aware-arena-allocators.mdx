@@ -1,0 +1,21 @@
+---
+title: "Region-Based Arena Allocators for Low-Latency Compilers"
+abstract: "Structuring abstract syntax trees and intermediate graphs in contiguous bump-allocated arenas to eliminate per-node teardown overhead."
+publishedAt: 2026-07-14
+topics:
+  - CS
+tags:
+  - compilers
+  - systems
+featured: false
+comments: true
+draft: false
+---
+
+## Lifetime Alignment by Compilation Phase
+
+Compiler passes naturally partition memory lifetimes into whole-phase spans: lexing, parsing, type checking, and code emission each construct dense graphs of small nodes whose lifetimes end together. Replacing general-purpose heap allocation with typed bump arenas reduces pointer chasing and turns deallocation into a single pointer reset.
+
+## Compact Indices Over Raw Pointers
+
+Storing 32-bit arena offsets instead of 64-bit pointers halves link overhead across AST and IR nodes, improves L1 cache utilization during tree walks, and simplifies serialization between compilation stages.

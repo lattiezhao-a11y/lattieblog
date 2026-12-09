@@ -1,0 +1,41 @@
+---
+title: "The Information Geometry of Softmax Attention"
+abstract: "Viewing scaled dot-product attention as mirror descent on the probability simplex clarifies why temperature scaling controls rank collapse and gradient sharpness."
+publishedAt: 2026-11-18
+updatedAt: 2026-12-04
+topics:
+  - AI
+  - Math
+tags:
+  - transformers
+  - information-geometry
+  - optimization
+series:
+  name: "Geometry of Deep Learning"
+  order: 2
+featured: true
+comments: true
+draft: false
+---
+
+## Mirror Maps on the Probability Simplex
+
+Scaled dot-product attention is routinely introduced as a practical heuristic: take inner products between queries and keys, divide by the square root of the head dimension, and normalize with softmax. Yet viewed through convex duality, this operation is the exact closed-form maximizer of an entropy-regularized linear program over the probability simplex.
+
+In exponential-family language, raw logits act as natural parameters in the dual space while attention weights live on the primal simplex. Temperature scaling shifts the Legendre dual map smoothly between uniform averaging at high temperature and hard selection near the simplex vertices.
+
+## Curvature and Rank Collapse
+
+The Jacobian of the softmax map with respect to its logits equals the covariance matrix of a categorical draw from the resulting attention distribution, scaled by inverse temperature. That covariance is also the Fisher information metric induced by the negative Shannon entropy potential.
+
+As temperature decreases toward zero, probability mass concentrates on a single key, off-diagonal covariance terms vanish, and gradients with respect to non-winning keys decay exponentially. Understanding this geometry unifies temperature tuning, logit stabilization, and attention entropy diagnostics.
+
+## Reference Formulation
+
+```python
+def simplex_attention(q, k, v, tau=1.0):
+    logits = (q @ k.transpose(-2, -1)) / (tau * (q.shape[-1] ** 0.5))
+    weights = logits.softmax(dim=-1)
+    entropy = -(weights * weights.clamp_min(1e-9).log()).sum(dim=-1)
+    return weights @ v, entropy
+```

@@ -1,0 +1,29 @@
+---
+title: "Van Emde Boas Layouts in 40 Lines of Rust"
+excerpt: "Why static search trees can match B-tree cache complexity without knowing the hardware cache line size B."
+publishedAt: 2026-10-30
+status: evergreen
+topics:
+  - CS
+tags:
+  - systems
+  - data-structures
+comments: true
+draft: false
+---
+
+## Recursive Memory Locality
+
+Splitting a balanced binary search tree at height `h / 2` places the top subtree contiguously in memory, followed immediately by each bottom subtree laid out recursively. Because every sufficiently small recursive subtree fits inside a single cache block of size `B`, any root-to-leaf search incurs `O(log_B N)` cache misses without ever tuning to `B` at compile time.
+
+```rust
+fn layout_veb(nodes: &[u64], depth: usize, out: &mut Vec<u64>) {
+    if nodes.len() <= 1 || depth <= 1 {
+        out.extend_from_slice(nodes);
+        return;
+    }
+    let top_h = depth / 2;
+    let split = (1usize << top_h) - 1;
+    layout_veb(&nodes[..split], top_h, out);
+}
+```

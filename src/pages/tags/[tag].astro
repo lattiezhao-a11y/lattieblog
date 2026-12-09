@@ -1,0 +1,100 @@
+---
+import MaturityBadge from '../../components/MaturityBadge.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedTags, type PublishedEssay, type PublishedNote } from '../../lib/collections';
+import { formatIsoDate, toRomanNumeral, type TagSummary } from '../../lib/content-domain';
+
+export async function getStaticPaths() {
+  const tags = await getPublishedTags();
+  return tags.map((tagSummary) => ({
+    params: { tag: tagSummary.slug },
+    props: { tagSummary },
+  }));
+}
+
+interface Props {
+  tagSummary: TagSummary<PublishedEssay, PublishedNote>;
+}
+
+const { tagSummary } = Astro.props;
+---
+
+<BaseLayout
+  title={`#${tagSummary.slug}`}
+  description={`Essays and working notes tagged #${tagSummary.slug}.`}
+>
+  <section class="folio-column">
+    <div class="folio-article-eyebrow">Tag Archive</div>
+    <h1 class="folio-page-title">#{tagSummary.slug}</h1>
+    <p class="folio-prose-soft">
+      {tagSummary.totalCount} published {tagSummary.totalCount === 1 ? 'entry' : 'entries'} across
+      Essays and Working Notes.
+    </p>
+
+    {
+      tagSummary.essays.length > 0 && (
+        <section style="margin-bottom: 28px;" aria-labelledby="tagged-essays-heading">
+          <div class="folio-section-head">
+            <h2 id="tagged-essays-heading" class="folio-section-label">
+              Essays
+            </h2>
+          </div>
+          <ul class="folio-archive-list">
+            {tagSummary.essays.map((essay) => (
+              <li class="folio-archive-item">
+                {essay.data.series && (
+                  <div class="folio-meta-series" style="margin-bottom: 4px;">
+                    {essay.data.series.name} · Part {toRomanNumeral(essay.data.series.order)}
+                  </div>
+                )}
+                <h3 class="folio-essay-title">
+                  <a href={`/essays/${essay.slug}/`}>{essay.data.title}</a>
+                </h3>
+                <p class="folio-essay-abs">{essay.data.abstract}</p>
+                <div class="folio-meta-line">
+                  <span>{formatIsoDate(essay.data.publishedAt)}</span>
+                  <span>· {essay.readingTime.label}</span>
+                  <span>· {essay.data.topics.join(' / ')}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      tagSummary.notes.length > 0 && (
+        <section style="margin-bottom: 28px;" aria-labelledby="tagged-notes-heading">
+          <div class="folio-section-head">
+            <h2 id="tagged-notes-heading" class="folio-section-label">
+              Working Notes
+            </h2>
+          </div>
+          <ul class="folio-archive-list">
+            {tagSummary.notes.map((note) => (
+              <li class="folio-note-row">
+                <div class="folio-note-row-meta">
+                  <MaturityBadge status={note.data.status} />
+                  <span class="folio-meta-line">
+                    <span>{formatIsoDate(note.data.publishedAt)}</span>
+                    <span>· {note.readingTime.label}</span>
+                    <span>· {note.data.topics.join(' / ')}</span>
+                  </span>
+                </div>
+                <h3 class="folio-essay-title">
+                  <a href={`/notes/${note.slug}/`}>{note.data.title}</a>
+                </h3>
+                <p class="folio-essay-abs">{note.data.excerpt}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <p class="folio-back-link">
+      <a href="/tags/">← All Tags</a>
+    </p>
+  </section>
+</BaseLayout>

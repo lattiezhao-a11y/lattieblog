@@ -1,0 +1,45 @@
+---
+import MaturityBadge from '../components/MaturityBadge.astro';
+import TagList from '../components/TagList.astro';
+import BaseLayout from './BaseLayout.astro';
+import type { PublishedNote } from '../lib/collections';
+import { formatIsoDate } from '../lib/content-domain';
+
+interface Props {
+  note: PublishedNote;
+}
+
+const { note } = Astro.props;
+const publishedIso = formatIsoDate(note.data.publishedAt);
+const updatedIso = note.data.updatedAt ? formatIsoDate(note.data.updatedAt) : null;
+---
+
+<BaseLayout title={note.data.title} description={note.data.excerpt}>
+  <article class="folio-article" data-track="note">
+    <header class="folio-article-header">
+      <div class="folio-article-eyebrow">
+        <MaturityBadge status={note.data.status} />
+        <span>Working Note</span>
+      </div>
+      <h1 class="folio-article-title">{note.data.title}</h1>
+      <div class="folio-article-meta">
+        <span>Published {publishedIso}</span>
+        {updatedIso && <span>· Updated {updatedIso}</span>}
+        <span>· {note.readingTime.label}</span>
+        <span>· {note.data.topics.join(' / ')}</span>
+      </div>
+      <p class="folio-article-abstract">{note.data.excerpt}</p>
+      <TagList tags={note.data.tags} />
+    </header>
+
+    <div class="folio-article-prose">
+      <slot />
+    </div>
+
+    <footer class="folio-article-footer">
+      <p class="folio-back-link">
+        <a href="/notes/">← All Working Notes</a>
+      </p>
+    </footer>
+  </article>
+</BaseLayout>

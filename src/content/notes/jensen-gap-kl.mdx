@@ -1,0 +1,21 @@
+---
+title: "A Two-Line Proof of the Variational Representation of KL Divergence"
+excerpt: "Using the convex conjugate of exp(t) directly gives the Donsker-Varadhan bound without measure-theoretic detour."
+publishedAt: 2026-12-06
+updatedAt: 2026-12-07
+status: evergreen
+topics:
+  - Math
+  - AI
+tags:
+  - information-geometry
+  - optimization
+comments: true
+draft: false
+---
+
+## Convex Conjugate Derivation
+
+Let `f(u) = u log u - u + 1` be the scalar generator of the Kullback–Leibler divergence on positive ratios. Its Fenchel–Legendre conjugate is `f*(v) = exp(v) - 1`.
+
+Substituting the density ratio `dP/dQ` into the Fenchel–Young inequality and taking expectations under the reference measure `Q` yields the variational lower bound immediately. Maximizing over bounded measurable test functions `v` recovers equality precisely at `v = log(dP/dQ)` up to an additive constant, after normalizing the exponential moment.

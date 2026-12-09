@@ -1,15 +1,93 @@
 ---
+import ArchiveFilterScript from '../../components/ArchiveFilterScript.astro';
+import MaturityBadge from '../../components/MaturityBadge.astro';
+import TagList from '../../components/TagList.astro';
+import TopicFilterBar from '../../components/TopicFilterBar.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedNotes } from '../../lib/collections';
+import { formatIsoDate } from '../../lib/content-domain';
+import { NOTE_MATURITIES } from '../../lib/content-schema';
+
+const notes = await getPublishedNotes();
+const maturityOptions = ['ALL', ...NOTE_MATURITIES] as const;
 ---
 
-<BaseLayout title="Notes" description="Standalone working notes, derivations, and technical sketches.">
+<BaseLayout
+  title="Notes"
+  description="Standalone working notes, derivations, and technical sketches."
+>
   <section class="folio-column">
     <h1 class="folio-page-title">Working Notes</h1>
     <p class="folio-prose-soft">
       Shorter derivations, paper annotations, and evolving technical sketches.
     </p>
-    <div class="folio-empty-card">
-      No working notes published in the walking skeleton yet. Return to the <a href="/">Home folio</a>.
+
+    <div class="folio-filter-controls">
+      <TopicFilterBar />
+
+      <div class="folio-filter-group" role="group" aria-label="Filter by maturity" data-maturity-filter>
+        <span class="folio-filter-label">Maturity</span>
+        {
+          maturityOptions.map((status) => (
+            <button
+              type="button"
+              class:list={['folio-chip', { active: status === 'ALL' }]}
+              data-maturity-chip={status}
+              aria-pressed={status === 'ALL' ? 'true' : 'false'}
+            >
+              {status}
+            </button>
+          ))
+        }
+      </div>
+
+      <span class="folio-archive-count" data-results-count data-results-noun="note">
+        {notes.length} of {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+      </span>
     </div>
+
+    {
+      notes.length > 0 ? (
+        <>
+          <ul class="folio-archive-list" data-archive-list>
+            {notes.map((note) => (
+              <li
+                class="folio-note-row"
+                data-note-item
+                data-filter-item
+                data-topics={note.data.topics.join(',')}
+                data-status={note.data.status}
+              >
+                <div class="folio-note-row-meta">
+                  <MaturityBadge status={note.data.status} />
+                  <span class="folio-meta-line">
+                    <span>{formatIsoDate(note.data.publishedAt)}</span>
+                    <span>· {note.readingTime.label}</span>
+                    <span>· {note.data.topics.join(' / ')}</span>
+                  </span>
+                </div>
+                <h2 class="folio-essay-title">
+                  <a href={`/notes/${note.slug}/`}>{note.data.title}</a>
+                </h2>
+                <p class="folio-essay-abs">{note.data.excerpt}</p>
+                <TagList tags={note.data.tags} />
+              </li>
+            ))}
+          </ul>
+          <div class="folio-empty-card" data-filter-empty hidden>
+            No working notes match the active filters.
+            <div>
+              <button type="button" class="folio-reset-btn" data-filter-reset>
+                Reset filters
+              </button>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div class="folio-empty-card">No working notes published yet.</div>
+      )
+    }
   </section>
+
+  <ArchiveFilterScript />
 </BaseLayout>

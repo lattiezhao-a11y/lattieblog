@@ -1,7 +1,20 @@
 ---
+import ArchiveFilterScript from '../components/ArchiveFilterScript.astro';
 import ExLibris from '../components/ExLibris.astro';
+import MaturityBadge from '../components/MaturityBadge.astro';
+import TopicFilterBar from '../components/TopicFilterBar.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPublishedEssays, getPublishedNotes } from '../lib/collections';
+import {
+  formatIsoDate,
+  selectSelectedEssays,
+  toRomanNumeral,
+} from '../lib/content-domain';
 import { SITE_CONFIG } from '../site.config';
+
+const [essays, notes] = await Promise.all([getPublishedEssays(), getPublishedNotes()]);
+const selectedEssays = selectSelectedEssays(essays);
+const recentNotes = notes.slice(0, 4);
 ---
 
 <BaseLayout>
@@ -12,6 +25,7 @@ import { SITE_CONFIG } from '../site.config';
         <em>{SITE_CONFIG.author.epigraph.highlight}</em>
         {SITE_CONFIG.author.epigraph.suffix}
       </p>
+      <TopicFilterBar showLabel={false} />
     </div>
     <ExLibris size={102} />
   </section>
@@ -21,9 +35,48 @@ import { SITE_CONFIG } from '../site.config';
       <h2 id="selected-essays-heading" class="folio-section-label">Selected Essays</h2>
       <a href="/essays/" class="folio-section-link">All Essays →</a>
     </div>
-    <div class="folio-empty-card">
-      Long-form monographs in computer science, artificial intelligence, and mathematics will be indexed here with Roman numerals and abstracts.
-    </div>
+
+    {
+      selectedEssays.length > 0 ? (
+        <>
+          <ol class="folio-toc-list">
+            {selectedEssays.map((essay, index) => (
+              <li
+                class="folio-essay-row"
+                data-home-essay
+                data-filter-item
+                data-filter-bucket="essays"
+                data-topics={essay.data.topics.join(',')}
+              >
+                <span class="folio-roman">{toRomanNumeral(index + 1)}.</span>
+                <div>
+                  <h3 class="folio-essay-title">
+                    <a href={`/essays/${essay.slug}/`}>{essay.data.title}</a>
+                  </h3>
+                  <p class="folio-essay-abs">{essay.data.abstract}</p>
+                  <div class="folio-meta-line">
+                    <span>{formatIsoDate(essay.data.publishedAt)}</span>
+                    <span>· {essay.readingTime.label}</span>
+                    <span>· {essay.data.topics.join(' / ')}</span>
+                    {essay.data.series && (
+                      <span class="folio-meta-series">
+                        · {essay.data.series.name} · Part {toRomanNumeral(essay.data.series.order)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div class="folio-empty-card" data-filter-empty="essays" hidden>
+            No selected essays match this topic. <a href="/essays/">Browse all essays</a> or reset
+            to ALL.
+          </div>
+        </>
+      ) : (
+        <div class="folio-empty-card">No essays published yet.</div>
+      )
+    }
   </section>
 
   <section class="folio-section" aria-labelledby="recent-notes-heading">
@@ -31,8 +84,39 @@ import { SITE_CONFIG } from '../site.config';
       <h2 id="recent-notes-heading" class="folio-section-label">Recent Working Notes</h2>
       <a href="/notes/" class="folio-section-link">All Notes →</a>
     </div>
-    <div class="folio-empty-card">
-      Shorter derivations, paper sketches, and technical intuitions will appear here once the dual-track collections are connected.
-    </div>
+
+    {
+      recentNotes.length > 0 ? (
+        <>
+          <div class="folio-notes-grid" data-notes-grid>
+            {recentNotes.map((note) => (
+              <article
+                class="folio-note-card"
+                data-home-note
+                data-filter-item
+                data-filter-bucket="notes"
+                data-topics={note.data.topics.join(',')}
+              >
+                <div class="folio-note-card-head">
+                  <MaturityBadge status={note.data.status} />
+                  <span class="folio-note-date">{formatIsoDate(note.data.publishedAt)}</span>
+                </div>
+                <h3 class="folio-note-title">
+                  <a href={`/notes/${note.slug}/`}>{note.data.title}</a>
+                </h3>
+                <p class="folio-note-excerpt">{note.data.excerpt}</p>
+              </article>
+            ))}
+          </div>
+          <div class="folio-empty-card" data-filter-empty="notes" hidden>
+            No recent working notes match this topic. <a href="/notes/">Browse all notes</a>.
+          </div>
+        </>
+      ) : (
+        <div class="folio-empty-card">No working notes published yet.</div>
+      )
+    }
   </section>
+
+  <ArchiveFilterScript />
 </BaseLayout>

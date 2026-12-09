@@ -1,0 +1,42 @@
+---
+import type { PublishedEssay } from '../lib/collections';
+import { toRomanNumeral, type SeriesNavigation } from '../lib/content-domain';
+
+interface Props {
+  seriesNav: SeriesNavigation<PublishedEssay> | null;
+}
+
+const { seriesNav } = Astro.props;
+---
+
+{
+  seriesNav && (
+    <nav class="folio-series-nav" aria-label="Series navigation">
+      <div class="folio-series-nav-head">
+        <span class="folio-series-nav-title">{seriesNav.name}</span>
+        <span class="folio-series-nav-count">
+          Part {toRomanNumeral(seriesNav.currentOrder)} of {seriesNav.totalParts}
+        </span>
+      </div>
+      {(seriesNav.prev || seriesNav.next) && (
+        <div class="folio-series-nav-links">
+          {seriesNav.prev && (
+            <a href={`/essays/${seriesNav.prev.slug}/`} class="folio-series-nav-link">
+              <span class="folio-series-nav-dir">← Previous</span>
+              <span class="folio-series-nav-name">{seriesNav.prev.data.title}</span>
+            </a>
+          )}
+          {seriesNav.next && (
+            <a
+              href={`/essays/${seriesNav.next.slug}/`}
+              class="folio-series-nav-link folio-series-nav-link--next"
+            >
+              <span class="folio-series-nav-dir">Next →</span>
+              <span class="folio-series-nav-name">{seriesNav.next.data.title}</span>
+            </a>
+          )}
+        </div>
+      )}
+    </nav>
+  )
+}

@@ -1,0 +1,54 @@
+---
+import type { MarkdownHeading } from 'astro';
+import SeriesNav from '../components/SeriesNav.astro';
+import TagList from '../components/TagList.astro';
+import BaseLayout from './BaseLayout.astro';
+import type { PublishedEssay } from '../lib/collections';
+import { formatIsoDate, toRomanNumeral, type SeriesNavigation } from '../lib/content-domain';
+
+interface Props {
+  essay: PublishedEssay;
+  seriesNav: SeriesNavigation<PublishedEssay> | null;
+  headings?: MarkdownHeading[];
+}
+
+const { essay, seriesNav } = Astro.props;
+const publishedIso = formatIsoDate(essay.data.publishedAt);
+const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : null;
+---
+
+<BaseLayout title={essay.data.title} description={essay.data.abstract}>
+  <article class="folio-article" data-track="essay">
+    <header class="folio-article-header">
+      {
+        essay.data.series && (
+          <div class="folio-article-eyebrow">
+            <span>
+              {essay.data.series.name} · Part {toRomanNumeral(essay.data.series.order)}
+            </span>
+          </div>
+        )
+      }
+      <h1 class="folio-article-title">{essay.data.title}</h1>
+      <div class="folio-article-meta">
+        <span>Published {publishedIso}</span>
+        {updatedIso && <span>· Updated {updatedIso}</span>}
+        <span>· {essay.readingTime.label}</span>
+        <span>· {essay.data.topics.join(' / ')}</span>
+      </div>
+      <p class="folio-article-abstract">{essay.data.abstract}</p>
+      <TagList tags={essay.data.tags} />
+    </header>
+
+    <div class="folio-article-prose">
+      <slot />
+    </div>
+
+    <footer class="folio-article-footer">
+      <SeriesNav seriesNav={seriesNav} />
+      <p class="folio-back-link">
+        <a href="/essays/">← All Essays</a>
+      </p>
+    </footer>
+  </article>
+</BaseLayout>
