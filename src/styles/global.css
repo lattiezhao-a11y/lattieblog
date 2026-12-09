@@ -385,6 +385,16 @@
   color: var(--ink-muted);
 }
 
+.folio-footer-feeds a {
+  color: var(--crimson);
+  text-decoration: none;
+  border-bottom: 1px solid var(--crimson-border);
+}
+
+.folio-footer-feeds a:hover {
+  border-bottom-color: var(--crimson);
+}
+
 /* ==========================================================================
    Monograph Folio Dual-Track Collections, Filters, Archives & Articles
    ========================================================================== */

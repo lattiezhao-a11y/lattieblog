@@ -8,6 +8,7 @@ export interface SocialLinks {
   x: string;
   email: string;
   rss: string;
+  atom: string;
 }
 
 export interface GiscusConfig {
@@ -99,6 +100,7 @@ export const SITE_CONFIG: SiteConfig = {
     x: 'https://x.com/your-x-handle',
     email: 'hello@lattie.example.com',
     rss: '/rss.xml',
+    atom: '/atom.xml',
   },
   giscus: {
     repo: 'YOUR_GITHUB_USER/YOUR_REPO',
