@@ -1,0 +1,50 @@
+---
+interface Props {
+  size?: number;
+}
+
+const { size = 102 } = Astro.props;
+---
+
+<svg
+  class="folio-ex-libris"
+  width={size}
+  height={size}
+  viewBox="0 0 120 120"
+  fill="none"
+  role="img"
+  aria-label="Ex Libris · Lattie mathematical motif"
+>
+  <circle cx="60" cy="60" r="56" stroke="var(--rule-strong)" stroke-width="0.9" stroke-dasharray="2 3" />
+  <circle cx="60" cy="60" r="49" stroke="var(--rule)" stroke-width="0.7" />
+  <path
+    d="M60 57 C42 35, 22 37, 24 55 C26 71, 48 73, 60 55 C72 37, 94 35, 96 51 C98 69, 76 73, 60 57 Z"
+    stroke="var(--ink)"
+    stroke-width="1.15"
+    opacity="0.78"
+  />
+  <path
+    d="M60 56 C46 40, 30 41, 32 55 C34 67, 50 68, 60 55 C70 42, 86 41, 88 53 C90 66, 73 68, 60 56 Z"
+    stroke="var(--crimson)"
+    stroke-width="1.1"
+    opacity="0.88"
+  />
+  <path
+    d="M60 55 C50 45, 38 46, 40 55 C41 62, 52 63, 60 55 C68 47, 79 47, 80 54 C81 61, 70 63, 60 55 Z"
+    stroke="var(--ink-muted)"
+    stroke-width="0.85"
+  />
+  <circle cx="39" cy="54" r="2.2" fill="var(--crimson)" />
+  <circle cx="81" cy="53" r="2.2" fill="var(--crimson)" />
+  <text
+    x="60"
+    y="92"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-family="Newsreader, Georgia, serif"
+    font-size="6.8"
+    letter-spacing="1.9"
+  >
+    EX LIBRIS · LATTIE
+  </text>
+</svg>

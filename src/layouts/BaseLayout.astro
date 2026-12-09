@@ -1,0 +1,94 @@
+---
+import '@fontsource/newsreader/400.css';
+import '@fontsource/newsreader/500.css';
+import '@fontsource/newsreader/600.css';
+import '@fontsource/newsreader/700.css';
+import '@fontsource/newsreader/400-italic.css';
+import '@fontsource/newsreader/500-italic.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/global.css';
+
+import Footer from '../components/Footer.astro';
+import Masthead from '../components/Masthead.astro';
+import {
+  THEME_STORAGE_KEY,
+  getPrePaintThemeScript,
+  getThemeToggleLabel,
+} from '../lib/theme';
+import { SITE_CONFIG, buildCanonicalUrl } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE_CONFIG.description } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE_CONFIG.title}` : SITE_CONFIG.title;
+const canonicalUrl = buildCanonicalUrl(Astro.url.pathname);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline set:html={getPrePaintThemeScript()} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <div class="folio-shell">
+      <Masthead />
+      <main class="folio-main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <script
+      is:inline
+      define:vars={{
+        storageKey: THEME_STORAGE_KEY,
+        lightLabel: getThemeToggleLabel('light'),
+        darkLabel: getThemeToggleLabel('dark'),
+      }}
+    >
+      (function () {
+        function getCurrentTheme() {
+          return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        }
+
+        function syncButton(theme) {
+          var btn = document.querySelector('[data-theme-toggle]');
+          if (!btn) return;
+          btn.textContent = theme === 'dark' ? darkLabel : lightLabel;
+          btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        }
+
+        function applyTheme(theme) {
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+          try {
+            localStorage.setItem(storageKey, theme);
+          } catch (e) {}
+          syncButton(theme);
+        }
+
+        syncButton(getCurrentTheme());
+
+        var toggleBtn = document.querySelector('[data-theme-toggle]');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', function () {
+            var next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
