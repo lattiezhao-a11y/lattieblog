@@ -4,10 +4,15 @@
 
 **Blocked by:** 02: Dual-Track Content Collections, Home Index & Essays/Notes Archives
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Static build outputs well-formed RSS and Atom XML feeds containing published Essays and Notes sorted newest-first and excluding drafts
-- [ ] Site `<head>` includes proper `<link rel="alternate">` discovery tags for RSS and Atom feeds
-- [ ] Build generates valid PNG OpenGraph images (verified PNG magic header and standard 1200x630 dimensions) for the default site card and each published Essay/Note
-- [ ] HTML `<head>` of every page wires canonical `og:title`, `og:description`, `og:image`, and `twitter:card` tags pointing to its generated OG card
-- [ ] Automated build-artifact & Playwright tests validate XML structure, PNG headers, and meta tag wiring
+- [x] Static build outputs well-formed RSS and Atom XML feeds containing published Essays and Notes sorted newest-first and excluding drafts
+- [x] Site `<head>` includes proper `<link rel="alternate">` discovery tags for RSS and Atom feeds
+- [x] Build generates valid PNG OpenGraph images (verified PNG magic header and standard 1200x630 dimensions) for the default site card and each published Essay/Note
+- [x] HTML `<head>` of every page wires canonical `og:title`, `og:description`, `og:image`, and `twitter:card` tags pointing to its generated OG card
+- [x] Automated build-artifact & Playwright tests validate XML structure, PNG headers, and meta tag wiring
+
+## Comments
+
+- Implemented on branch `t3/add-rss-atom-og-cards` (commit `7dd60bc`) and merged into `feat/lattie-blog`.
+- Verified on `feat/lattie-blog`: `npm run build` generated `/rss.xml`, `/atom.xml`, and 9 1200x630 OG PNG cards alongside 23 HTML pages; `npx tsc --noEmit` passed; `npm test` passed (6 files, 42 tests); `npm run test:e2e` passed (24 tests).
