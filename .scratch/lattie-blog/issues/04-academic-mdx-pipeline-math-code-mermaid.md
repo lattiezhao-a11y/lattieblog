@@ -4,11 +4,16 @@
 
 **Blocked by:** 02: Dual-Track Content Collections, Home Index & Essays/Notes Archives
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Inline and display LaTeX equations compile at build time via KaTeX with zero raw `$` delimiters left in rendered HTML and self-hosted KaTeX fonts
-- [ ] Shiki code blocks render dual light/dark themes, display language/filename header, support line numbers and focal line highlights, and copy code cleanly on button click with visible feedback
-- [ ] `Definition`, `Theorem`, `Lemma`, `Proof` (with QED square), and `Remark` MDX components render with distinct Monograph Folio crimson styling
-- [ ] Obsidian blockquote callouts (`> [!note]`, `> [!intuition]`, `> [!warning]`, etc.) transform automatically into editorial callout boxes
-- [ ] Mermaid diagrams render crisp SVGs inline and adapt harmoniously when toggling light/dark themes
-- [ ] Playwright verifies every authoring primitive in built static output
+- [x] Inline and display LaTeX equations compile at build time via KaTeX with zero raw `$` delimiters left in rendered HTML and self-hosted KaTeX fonts
+- [x] Shiki code blocks render dual light/dark themes, display language/filename header, support line numbers and focal line highlights, and copy code cleanly on button click with visible feedback
+- [x] `Definition`, `Theorem`, `Lemma`, `Proof` (with QED square), and `Remark` MDX components render with distinct Monograph Folio crimson styling
+- [x] Obsidian blockquote callouts (`> [!note]`, `> [!intuition]`, `> [!warning]`, etc.) transform automatically into editorial callout boxes
+- [x] Mermaid diagrams render crisp SVGs inline and adapt harmoniously when toggling light/dark themes
+- [x] Playwright verifies every authoring primitive in built static output
+
+## Comments
+
+- Implemented on branch `t3/academic-mdx-pipeline` (commit `69b0e73`) and merged into `feat/lattie-blog` (`1c2b472`).
+- Verified on `feat/lattie-blog`: `npm run build` (Astro + Pagefind) passed, `npx tsc --noEmit` passed, `npm test` passed (11 files, 66 tests), `npm run test:e2e` passed (38 tests).
