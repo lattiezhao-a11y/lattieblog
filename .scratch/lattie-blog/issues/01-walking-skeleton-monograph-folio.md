@@ -4,11 +4,16 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Static build succeeds cleanly and outputs portable static assets with zero errors
-- [ ] Home and About routes render HTTP 200 in Playwright with Variant A Monograph Folio masthead, double hairline rule, Warm Paper default palette, Editorial Crimson accent, and Lorenz Ex Libris SVG emblem
-- [ ] Theme toggle switches between Warm Paper and Warm Ink, persists across reloads, and applies before first paint without light-mode flash
-- [ ] Self-hosted fonts bundle cleanly (no external Google Fonts network requests required) with system serif CJK fallback configured
-- [ ] Centralized site configuration drives branding, nav, and About external links from one module
-- [ ] Vitest and Playwright harnesses execute cleanly against the real built static output
+- [x] Static build succeeds cleanly and outputs portable static assets with zero errors
+- [x] Home and About routes render HTTP 200 in Playwright with Variant A Monograph Folio masthead, double hairline rule, Warm Paper default palette, Editorial Crimson accent, and Lorenz Ex Libris SVG emblem
+- [x] Theme toggle switches between Warm Paper and Warm Ink, persists across reloads, and applies before first paint without light-mode flash
+- [x] Self-hosted fonts bundle cleanly (no external Google Fonts network requests required) with system serif CJK fallback configured
+- [x] Centralized site configuration drives branding, nav, and About external links from one module
+- [x] Vitest and Playwright harnesses execute cleanly against the real built static output
+
+## Comments
+
+- Implemented on branch `t3/ticket-01-monograph-folio` (commit `548d413`) and merged into `feat/lattie-blog`.
+- Verified on `feat/lattie-blog`: `npx tsc --noEmit` passed, `npm run build` built 4 static routes, `npm test` passed (3 files, 17 tests), `npm run test:e2e` passed (9 tests).
