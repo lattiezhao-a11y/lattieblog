@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../site.config';
+---
+
+<BaseLayout title="About" description={`About ${SITE_CONFIG.author.name} — background, research interests, and contact links.`}>
+  <article class="folio-column">
+    <h1 class="folio-page-title">About {SITE_CONFIG.author.name}</h1>
+
+    {
+      SITE_CONFIG.author.bio.map((paragraph, index) => (
+        <p class={index === 0 ? 'folio-prose' : 'folio-prose-soft'}>{paragraph}</p>
+      ))
+    }
+
+    <section aria-labelledby="interests-heading">
+      <h2 id="interests-heading" class="folio-section-label">Research Interests</h2>
+      <ul class="folio-interest-list">
+        {
+          SITE_CONFIG.author.interests.map((item) => (
+            <li class="folio-interest-item">
+              <span class="folio-interest-tag">{item.discipline}</span>
+              <span class="folio-prose-soft" style="margin: 0;">{item.summary}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="colophon-heading">
+      <h2 id="colophon-heading" class="folio-section-label" style="margin-bottom: 8px;">Colophon</h2>
+      <p class="folio-prose-soft">
+        Compiled into static HTML with zero runtime bloat. Body prose is set in self-hosted Newsreader with system serif fallback for occasional CJK terms, metadata in Inter, and technical notation in JetBrains Mono.
+      </p>
+    </section>
+
+    <div class="folio-social-row" aria-label="External links">
+      <a href={SITE_CONFIG.social.github} rel="me noopener noreferrer" target="_blank">GitHub ↗</a>
+      <a href={SITE_CONFIG.social.x} rel="me noopener noreferrer" target="_blank">X / Twitter ↗</a>
+      <a href={`mailto:${SITE_CONFIG.social.email}`}>{SITE_CONFIG.social.email}</a>
+    </div>
+  </article>
+</BaseLayout>

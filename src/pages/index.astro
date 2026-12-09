@@ -1,0 +1,38 @@
+---
+import ExLibris from '../components/ExLibris.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../site.config';
+---
+
+<BaseLayout>
+  <section class="folio-hero" aria-label="Introduction">
+    <div>
+      <p class="folio-epigraph">
+        {SITE_CONFIG.author.epigraph.prefix}
+        <em>{SITE_CONFIG.author.epigraph.highlight}</em>
+        {SITE_CONFIG.author.epigraph.suffix}
+      </p>
+    </div>
+    <ExLibris size={102} />
+  </section>
+
+  <section class="folio-section" aria-labelledby="selected-essays-heading">
+    <div class="folio-section-head">
+      <h2 id="selected-essays-heading" class="folio-section-label">Selected Essays</h2>
+      <a href="/essays/" class="folio-section-link">All Essays →</a>
+    </div>
+    <div class="folio-empty-card">
+      Long-form monographs in computer science, artificial intelligence, and mathematics will be indexed here with Roman numerals and abstracts.
+    </div>
+  </section>
+
+  <section class="folio-section" aria-labelledby="recent-notes-heading">
+    <div class="folio-section-head">
+      <h2 id="recent-notes-heading" class="folio-section-label">Recent Working Notes</h2>
+      <a href="/notes/" class="folio-section-link">All Notes →</a>
+    </div>
+    <div class="folio-empty-card">
+      Shorter derivations, paper sketches, and technical intuitions will appear here once the dual-track collections are connected.
+    </div>
+  </section>
+</BaseLayout>

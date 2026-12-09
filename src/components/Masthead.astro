@@ -1,0 +1,52 @@
+---
+import { isNavItemActive } from '../lib/navigation';
+import { SITE_CONFIG } from '../site.config';
+
+const currentPath = Astro.url.pathname;
+const isHome = isNavItemActive('/', currentPath);
+---
+
+<header class="folio-masthead">
+  <div class="folio-tools">
+    <button
+      type="button"
+      class="folio-icon-btn"
+      data-theme-toggle
+      aria-pressed="false"
+      aria-label="Toggle color theme"
+    >
+      ☾ Dark
+    </button>
+  </div>
+
+  {
+    isHome ? (
+      <h1 class="folio-brand-heading">
+        <a href="/" class="folio-brand">{SITE_CONFIG.title}</a>
+      </h1>
+    ) : (
+      <div class="folio-brand-wrap">
+        <a href="/" class="folio-brand">{SITE_CONFIG.title}</a>
+      </div>
+    )
+  }
+
+  <p class="folio-subtitle">{SITE_CONFIG.subtitle}</p>
+
+  <nav class="folio-nav" aria-label="Primary navigation">
+    {
+      SITE_CONFIG.nav.map((item) => {
+        const active = isNavItemActive(item.href, currentPath);
+        return (
+          <a
+            href={item.href}
+            class:list={['folio-nav-link', { active }]}
+            aria-current={active ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })
+    }
+  </nav>
+</header>
