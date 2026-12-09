@@ -1,4 +1,5 @@
 ---
+import GiscusComments from '../components/GiscusComments.astro';
 import MaturityBadge from '../components/MaturityBadge.astro';
 import TagList from '../components/TagList.astro';
 import BaseLayout from './BaseLayout.astro';
@@ -15,7 +16,7 @@ const updatedIso = note.data.updatedAt ? formatIsoDate(note.data.updatedAt) : nu
 ---
 
 <BaseLayout title={note.data.title} description={note.data.excerpt}>
-  <article class="folio-article" data-track="note">
+  <article class="folio-article" data-track="note" data-pagefind-body>
     <header class="folio-article-header">
       <div class="folio-article-eyebrow">
         <MaturityBadge status={note.data.status} />
@@ -36,10 +37,12 @@ const updatedIso = note.data.updatedAt ? formatIsoDate(note.data.updatedAt) : nu
       <slot />
     </div>
 
-    <footer class="folio-article-footer">
+    <footer class="folio-article-footer" data-pagefind-ignore>
       <p class="folio-back-link">
         <a href="/notes/">← All Working Notes</a>
       </p>
     </footer>
+
+    <GiscusComments enabled={note.data.comments} />
   </article>
 </BaseLayout>

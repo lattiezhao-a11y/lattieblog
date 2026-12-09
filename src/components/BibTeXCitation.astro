@@ -1,0 +1,70 @@
+---
+import { generateBibtex } from '../lib/bibtex';
+import { SITE_CONFIG, buildCanonicalUrl } from '../site.config';
+
+interface Props {
+  title: string;
+  publishedAt: Date;
+  pathname: string;
+}
+
+const { title, publishedAt, pathname } = Astro.props;
+const bibtex = generateBibtex({
+  author: SITE_CONFIG.author.name,
+  title,
+  publishedAt,
+  url: buildCanonicalUrl(pathname),
+});
+---
+
+<section class="folio-bibtex" aria-labelledby="folio-bibtex-heading" data-pagefind-ignore>
+  <div class="folio-bibtex-head">
+    <h2 id="folio-bibtex-heading" class="folio-bibtex-label">Cite this essay (BibTeX)</h2>
+    <button type="button" class="folio-icon-btn" data-bibtex-copy aria-live="polite">Copy BibTeX</button>
+  </div>
+  <pre class="folio-bibtex-pre" data-bibtex-source>{bibtex}</pre>
+</section>
+
+<script>
+  const COPY_LABEL = 'Copy BibTeX';
+  const COPIED_LABEL = 'Copied ✓';
+  const FAILED_LABEL = 'Copy failed — select text';
+
+  async function writeClipboard(text: string): Promise<void> {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (!ok) throw new Error('copy command rejected');
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-bibtex-copy]').forEach((button) => {
+    const source = button.closest('.folio-bibtex')?.querySelector('[data-bibtex-source]');
+    let resetTimer: number | undefined;
+    button.addEventListener('click', async () => {
+      if (!source) return;
+      try {
+        await writeClipboard(source.textContent ?? '');
+        button.textContent = COPIED_LABEL;
+        button.dataset.state = 'copied';
+      } catch {
+        button.textContent = FAILED_LABEL;
+        button.dataset.state = 'failed';
+      }
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        button.textContent = COPY_LABEL;
+        delete button.dataset.state;
+      }, 2400);
+    });
+  });
+</script>

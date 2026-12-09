@@ -1,5 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import BibTeXCitation from '../components/BibTeXCitation.astro';
+import GiscusComments from '../components/GiscusComments.astro';
 import SeriesNav from '../components/SeriesNav.astro';
 import TagList from '../components/TagList.astro';
 import BaseLayout from './BaseLayout.astro';
@@ -18,7 +20,7 @@ const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : 
 ---
 
 <BaseLayout title={essay.data.title} description={essay.data.abstract}>
-  <article class="folio-article" data-track="essay">
+  <article class="folio-article" data-track="essay" data-pagefind-body>
     <header class="folio-article-header">
       {
         essay.data.series && (
@@ -44,11 +46,19 @@ const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : 
       <slot />
     </div>
 
-    <footer class="folio-article-footer">
+    <BibTeXCitation
+      title={essay.data.title}
+      publishedAt={essay.data.publishedAt}
+      pathname={`/essays/${essay.slug}/`}
+    />
+
+    <footer class="folio-article-footer" data-pagefind-ignore>
       <SeriesNav seriesNav={seriesNav} />
       <p class="folio-back-link">
         <a href="/essays/">← All Essays</a>
       </p>
     </footer>
+
+    <GiscusComments enabled={essay.data.comments} />
   </article>
 </BaseLayout>
