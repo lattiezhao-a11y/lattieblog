@@ -4,10 +4,15 @@
 
 **Blocked by:** 02: Dual-Track Content Collections, Home Index & Essays/Notes Archives
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Desktop Essay viewport renders sticky left TOC, centered prose measure, and right-margin Tufte sidenotes aligned cleanly without overlapping body text
-- [ ] Clicking TOC items navigates to matching section headings and active heading tracks scroll
-- [ ] Mobile viewport collapses TOC cleanly and clicking a sidenote marker toggles its inline annotation open and closed
-- [ ] Co-located relative images in articles optimize at build time and open in a full-screen Lightbox on click, closing via Escape key or backdrop click
-- [ ] Playwright verifies both desktop and mobile viewports end-to-end against built static output
+- [x] Desktop Essay viewport renders sticky left TOC, centered prose measure, and right-margin Tufte sidenotes aligned cleanly without overlapping body text
+- [x] Clicking TOC items navigates to matching section headings and active heading tracks scroll
+- [x] Mobile viewport collapses TOC cleanly and clicking a sidenote marker toggles its inline annotation open and closed
+- [x] Co-located relative images in articles optimize at build time and open in a full-screen Lightbox on click, closing via Escape key or backdrop click
+- [x] Playwright verifies both desktop and mobile viewports end-to-end against built static output
+
+## Comments
+
+- Implemented on branch `t3/three-column-sidenotes-lightbox` (commit `8833622`) and merged into `feat/lattie-blog` (`0ac6e2c`).
+- Integrated all Wave 3 features (Tickets 03, 04, 05, 06) and verified on `feat/lattie-blog`: `npm run build` (Astro + image optimization + Pagefind) passed, `npx tsc --noEmit` passed, `npm test` passed (12 files, 72 tests), `npm run test:e2e` passed (42 tests).
