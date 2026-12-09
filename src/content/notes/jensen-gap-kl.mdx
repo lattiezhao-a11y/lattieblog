@@ -35,7 +35,7 @@ $$
 Equality holds precisely at $g = \log \tfrac{dP}{dQ}$ up to an additive constant, where Fenchel–Young is tight pointwise.
 
 > [!note] Why the shift matters
-> Bound (1) is the *f-divergence* (NWJ) form; (2) is strictly tighter for every fixed $g$ because $\log t \le t - 1$. That single inequality — a Jensen gap in disguise — is the entire difference between the two estimators used in mutual-information bounds.
+> Bound (1) is the *f-divergence* (NWJ) form; (2) is never looser for a fixed $g$ because $\log t \le t - 1$ with $t = \mathbb{E}_Q[e^{g}]$, and strictly tighter unless $t = 1$. Equality is genuinely possible: for $g \equiv 0$ both bounds read $0 = 0$, and indeed every constant $g$ makes (2) vanish, certifying nothing. What certifies $\mathrm{KL}(P \,\|\, Q) > 0$ is a non-constant bounded $g$ with $\mathbb{E}_P[g] > \log \mathbb{E}_Q[e^{g}]$, and one always exists when $P \ne Q$ (take $g = \varepsilon\,\mathbf{1}_A$ for small $\varepsilon > 0$ and a set $A$ with $P(A) > Q(A)$). That single inequality $\log t \le t - 1$ — a Jensen gap in disguise — is the entire difference between the two estimators used in mutual-information bounds.
 
 ## A Brief Remark
 

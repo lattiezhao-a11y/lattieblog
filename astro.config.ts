@@ -12,6 +12,8 @@ import { codeBlockTransformer } from './src/lib/markdown/shiki-code-block';
 
 export default defineConfig({
   site: SITE_CONFIG.url,
+  // GitHub Pages project sites deploy under a subpath, e.g. SITE_BASE=/lattieblog/.
+  base: process.env.SITE_BASE || '/',
   output: 'static',
   integrations: [mdx(), react()],
   markdown: {

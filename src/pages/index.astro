@@ -10,7 +10,7 @@ import {
   selectSelectedEssays,
   toRomanNumeral,
 } from '../lib/content-domain';
-import { SITE_CONFIG } from '../site.config';
+import { SITE_CONFIG, withBase } from '../site.config';
 
 const [essays, notes] = await Promise.all([getPublishedEssays(), getPublishedNotes()]);
 const selectedEssays = selectSelectedEssays(essays);
@@ -33,7 +33,7 @@ const recentNotes = notes.slice(0, 4);
   <section class="folio-section" aria-labelledby="selected-essays-heading">
     <div class="folio-section-head">
       <h2 id="selected-essays-heading" class="folio-section-label">Selected Essays</h2>
-      <a href="/essays/" class="folio-section-link">All Essays →</a>
+      <a href={withBase('/essays/')} class="folio-section-link">All Essays →</a>
     </div>
 
     {
@@ -51,7 +51,7 @@ const recentNotes = notes.slice(0, 4);
                 <span class="folio-roman">{toRomanNumeral(index + 1)}.</span>
                 <div>
                   <h3 class="folio-essay-title">
-                    <a href={`/essays/${essay.slug}/`}>{essay.data.title}</a>
+                    <a href={withBase(`/essays/${essay.slug}/`)}>{essay.data.title}</a>
                   </h3>
                   <p class="folio-essay-abs">{essay.data.abstract}</p>
                   <div class="folio-meta-line">
@@ -69,7 +69,7 @@ const recentNotes = notes.slice(0, 4);
             ))}
           </ol>
           <div class="folio-empty-card" data-filter-empty="essays" hidden>
-            No selected essays match this topic. <a href="/essays/">Browse all essays</a> or reset
+            No selected essays match this topic. <a href={withBase('/essays/')}>Browse all essays</a> or reset
             to ALL.
           </div>
         </>
@@ -82,7 +82,7 @@ const recentNotes = notes.slice(0, 4);
   <section class="folio-section" aria-labelledby="recent-notes-heading">
     <div class="folio-section-head">
       <h2 id="recent-notes-heading" class="folio-section-label">Recent Working Notes</h2>
-      <a href="/notes/" class="folio-section-link">All Notes →</a>
+      <a href={withBase('/notes/')} class="folio-section-link">All Notes →</a>
     </div>
 
     {
@@ -102,14 +102,14 @@ const recentNotes = notes.slice(0, 4);
                   <span class="folio-note-date">{formatIsoDate(note.data.publishedAt)}</span>
                 </div>
                 <h3 class="folio-note-title">
-                  <a href={`/notes/${note.slug}/`}>{note.data.title}</a>
+                  <a href={withBase(`/notes/${note.slug}/`)}>{note.data.title}</a>
                 </h3>
                 <p class="folio-note-excerpt">{note.data.excerpt}</p>
               </article>
             ))}
           </div>
           <div class="folio-empty-card" data-filter-empty="notes" hidden>
-            No recent working notes match this topic. <a href="/notes/">Browse all notes</a>.
+            No recent working notes match this topic. <a href={withBase('/notes/')}>Browse all notes</a>.
           </div>
         </>
       ) : (

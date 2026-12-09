@@ -100,7 +100,8 @@ describe('buildAtomFeed', () => {
   });
 });
 
-import { getOgImagePath, renderOgCard } from '../../src/lib/og-card';
+import { buildCardTree, getOgBranding, getOgImagePath, renderOgCard } from '../../src/lib/og-card';
+import { SITE_CONFIG } from '../../src/site.config';
 
 function readPngSize(png: Uint8Array): { width: number; height: number } {
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
@@ -126,4 +127,18 @@ describe('renderOgCard', () => {
     expect(String.fromCharCode(...png.slice(12, 16))).toBe('IHDR');
     expect(readPngSize(png)).toEqual({ width: 1200, height: 630 });
   }, 30_000);
+});
+
+describe('OG card branding', () => {
+  it('derives masthead and Ex Libris text from SITE_CONFIG.title by default', () => {
+    const upper = SITE_CONFIG.title.toUpperCase();
+    expect(getOgBranding()).toEqual({ masthead: upper, emblem: `EX LIBRIS · ${upper}` });
+  });
+
+  it('propagates a custom site title into the card tree with no hardcoded brand', () => {
+    const tree = JSON.stringify(buildCardTree({ title: 'A Note', eyebrow: 'Essay', siteTitle: 'Marginalia' }));
+    expect(tree).toContain('"MARGINALIA"');
+    expect(tree).toContain('EX LIBRIS · MARGINALIA');
+    expect(tree).not.toContain('LATTIE');
+  });
 });

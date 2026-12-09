@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Dual-Track Content Collections, Home Index & Essays/Notes Archives
 
-**Status:** resolved
+**Status:** ready-for-agent
 
 - [x] Desktop Essay viewport renders sticky left TOC, centered prose measure, and right-margin Tufte sidenotes aligned cleanly without overlapping body text
 - [x] Clicking TOC items navigates to matching section headings and active heading tracks scroll

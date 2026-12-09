@@ -4,7 +4,7 @@
 
 **Blocked by:** 01: Walking Skeleton — Monograph Folio Shell, Theme Toggle, Config & Test Harnesses
 
-**Status:** resolved
+**Status:** ready-for-agent
 
 - [x] Vitest validates Essay/Note frontmatter schemas (accepting valid entries, rejecting empty topics, invalid maturity status, missing abstract/excerpt, invalid dates) and verifies multi-topic filtering, series ordering, and reading time calculation
 - [x] Home page displays Roman-numeral Selected Essays TOC, 2-column Recent Working Notes with maturity badges (`seed`/`budding`/`evergreen`), and interactive topic filters (`ALL`, `CS`, `AI`, `Math`)

@@ -16,13 +16,23 @@ describe('resolveGiscusEmbed', () => {
     expect(resolveGiscusEmbed(false, SITE_CONFIG.giscus)).toEqual({ kind: 'disabled' });
   });
 
-  it('falls back to an unconfigured placeholder for placeholder or empty IDs', () => {
+  it('shows the unconfigured setup notice for placeholder or empty IDs only in dev', () => {
     expect(resolveGiscusEmbed(true, SITE_CONFIG.giscus)).toEqual({ kind: 'unconfigured' });
-    expect(resolveGiscusEmbed(true, { ...REAL, categoryId: '' })).toEqual({ kind: 'unconfigured' });
+    expect(resolveGiscusEmbed(true, SITE_CONFIG.giscus, true)).toEqual({ kind: 'unconfigured' });
+    expect(resolveGiscusEmbed(true, { ...REAL, categoryId: '' }, true)).toEqual({ kind: 'unconfigured' });
+  });
+
+  it('renders nothing in production builds when IDs are placeholders or empty', () => {
+    expect(resolveGiscusEmbed(true, SITE_CONFIG.giscus, false)).toEqual({ kind: 'disabled' });
+    expect(resolveGiscusEmbed(true, { ...REAL, categoryId: '' }, false)).toEqual({ kind: 'disabled' });
+  });
+
+  it('embeds identically in dev and production when real IDs are configured', () => {
+    expect(resolveGiscusEmbed(true, REAL, false)).toEqual(resolveGiscusEmbed(true, REAL, true));
   });
 
   it('emits the standard Giscus data attributes when configured', () => {
-    expect(resolveGiscusEmbed(true, REAL)).toEqual({
+    expect(resolveGiscusEmbed(true, REAL, false)).toEqual({
       kind: 'embed',
       attributes: {
         'data-repo': 'lattie/blog',

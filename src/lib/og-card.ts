@@ -3,6 +3,7 @@ import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import satori, { type Font } from 'satori';
 import type { FeedTrack } from './feeds';
+import { SITE_CONFIG } from '../site.config';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -27,6 +28,14 @@ export interface OgCardInput {
   subtitle?: string;
   /** Footer caption; defaults to the site host. */
   caption?: string;
+  /** Publication name for the masthead and Ex Libris emblem; defaults to `SITE_CONFIG.title`. */
+  siteTitle?: string;
+}
+
+/** Returns the uppercase masthead and Ex Libris emblem text printed on OpenGraph cards. */
+export function getOgBranding(siteTitle: string = SITE_CONFIG.title): { masthead: string; emblem: string } {
+  const masthead = siteTitle.trim().toUpperCase();
+  return { masthead, emblem: `EX LIBRIS · ${masthead}` };
 }
 
 /**
@@ -86,7 +95,8 @@ function titleFontSize(title: string): number {
   return 78;
 }
 
-function buildCardTree(input: OgCardInput): Node {
+export function buildCardTree(input: OgCardInput): Node {
+  const branding = getOgBranding(input.siteTitle);
   const topics = input.topics?.length ? input.topics.join(' / ') : '';
   const label = [input.eyebrow, topics].filter(Boolean).join(' · ').toUpperCase();
 
@@ -109,7 +119,7 @@ function buildCardTree(input: OgCardInput): Node {
         'div',
         { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' },
         [
-          h('div', { fontSize: 40, fontWeight: 600, letterSpacing: 12 }, 'LATTIE'),
+          h('div', { fontSize: 40, fontWeight: 600, letterSpacing: 12 }, branding.masthead),
           h(
             'div',
             { fontFamily: 'Inter', fontSize: 20, fontWeight: 600, letterSpacing: 3, color: PALETTE.crimson },
@@ -157,7 +167,7 @@ function buildCardTree(input: OgCardInput): Node {
           fontSize: 20,
           color: PALETTE.inkMuted,
         },
-        [h('div', {}, input.caption ?? 'lattie'), h('div', { color: PALETTE.crimson }, 'EX LIBRIS · LATTIE')],
+        [h('div', {}, input.caption ?? branding.masthead.toLowerCase()), h('div', { color: PALETTE.crimson }, branding.emblem)],
       ),
     ],
   );

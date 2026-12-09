@@ -6,10 +6,18 @@ export type GiscusEmbed =
   | { kind: 'unconfigured' }
   | { kind: 'embed'; attributes: Record<string, string> };
 
-/** Decides how the discussion area renders for an entry with the given `comments` flag. */
-export function resolveGiscusEmbed(commentsEnabled: boolean, config: GiscusConfig): GiscusEmbed {
+/**
+ * Decides how the discussion area renders for an entry with the given `comments` flag.
+ * Placeholder identifiers show the setup notice only in development (`isDev`); production
+ * builds render nothing so public readers never see configuration instructions.
+ */
+export function resolveGiscusEmbed(
+  commentsEnabled: boolean,
+  config: GiscusConfig,
+  isDev = true,
+): GiscusEmbed {
   if (!commentsEnabled) return { kind: 'disabled' };
-  if (!isGiscusConfigured(config)) return { kind: 'unconfigured' };
+  if (!isGiscusConfigured(config)) return isDev ? { kind: 'unconfigured' } : { kind: 'disabled' };
   return {
     kind: 'embed',
     attributes: {

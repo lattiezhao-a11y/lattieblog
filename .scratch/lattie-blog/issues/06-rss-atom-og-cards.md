@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Dual-Track Content Collections, Home Index & Essays/Notes Archives
 
-**Status:** resolved
+**Status:** ready-for-agent
 
 - [x] Static build outputs well-formed RSS and Atom XML feeds containing published Essays and Notes sorted newest-first and excluding drafts
 - [x] Site `<head>` includes proper `<link rel="alternate">` discovery tags for RSS and Atom feeds

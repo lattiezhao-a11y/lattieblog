@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Dual-Track Content Collections, Home Index & Essays/Notes Archives
 
-**Status:** resolved
+**Status:** ready-for-agent
 
 - [x] Build pipeline generates Pagefind search index over published Essays and Notes (excluding drafts)
 - [x] Pressing `⌘K` / `Ctrl+K` or `/` (outside text inputs) or clicking the header search button opens the search modal, queries Pagefind offline, and navigates to matching entries

@@ -7,6 +7,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedNotes } from '../../lib/collections';
 import { formatIsoDate } from '../../lib/content-domain';
 import { NOTE_MATURITIES } from '../../lib/content-schema';
+import { withBase } from '../../site.config';
 
 const notes = await getPublishedNotes();
 const maturityOptions = ['ALL', ...NOTE_MATURITIES] as const;
@@ -67,7 +68,7 @@ const maturityOptions = ['ALL', ...NOTE_MATURITIES] as const;
                   </span>
                 </div>
                 <h2 class="folio-essay-title">
-                  <a href={`/notes/${note.slug}/`}>{note.data.title}</a>
+                  <a href={withBase(`/notes/${note.slug}/`)}>{note.data.title}</a>
                 </h2>
                 <p class="folio-essay-abs">{note.data.excerpt}</p>
                 <TagList tags={note.data.tags} />

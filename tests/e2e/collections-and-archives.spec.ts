@@ -70,11 +70,29 @@ test.describe('Dual-track collections, archives, tags, series, and draft exclusi
     await expect(notesSection).toContainText('Online Softmax Rescaling and SRAM Tiling Invariants');
     await expect(notesSection).toContainText('Van Emde Boas Layouts in 40 Lines of Rust');
 
+    // Clicking the active topic again toggles it off and falls back to ALL.
+    await topicGroup.getByRole('button', { name: 'CS' }).click();
+    await expect(topicGroup.getByRole('button', { name: 'CS' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(topicGroup.getByRole('button', { name: 'ALL' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(essaysSection.locator('[data-home-essay]:visible')).toHaveCount(3);
+    await expect(notesSection.locator('[data-home-note]:visible')).toHaveCount(4);
+
     await topicGroup.getByRole('button', { name: 'AI' }).click();
     await expect(essaysSection.locator('[data-home-essay]:visible')).toHaveCount(2);
     await expect(notesSection.locator('[data-home-note]:visible')).toHaveCount(3);
 
+    // Multi-select: AI + Math keeps both active and shows the union.
     await topicGroup.getByRole('button', { name: 'Math' }).click();
+    await expect(topicGroup.getByRole('button', { name: 'AI' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(topicGroup.getByRole('button', { name: 'Math' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(topicGroup.getByRole('button', { name: 'ALL' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(essaysSection.locator('[data-home-essay]:visible')).toHaveCount(3);
+    await expect(notesSection.locator('[data-home-note]:visible')).toHaveCount(3);
+
+    // Toggling AI off leaves Math alone.
+    await topicGroup.getByRole('button', { name: 'AI' }).click();
+    await expect(topicGroup.getByRole('button', { name: 'AI' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(topicGroup.getByRole('button', { name: 'Math' })).toHaveAttribute('aria-pressed', 'true');
     await expect(essaysSection.locator('[data-home-essay]:visible')).toHaveCount(3);
     await expect(notesSection.locator('[data-home-note]:visible')).toHaveCount(1);
     await expect(notesSection.locator('[data-home-note]:visible')).toContainText(
@@ -82,6 +100,8 @@ test.describe('Dual-track collections, archives, tags, series, and draft exclusi
     );
 
     await topicGroup.getByRole('button', { name: 'ALL' }).click();
+    await expect(topicGroup.getByRole('button', { name: 'ALL' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(topicGroup.getByRole('button', { name: 'Math' })).toHaveAttribute('aria-pressed', 'false');
     await expect(essaysSection.locator('[data-home-essay]:visible')).toHaveCount(3);
     await expect(notesSection.locator('[data-home-note]:visible')).toHaveCount(4);
 
@@ -123,9 +143,14 @@ test.describe('Dual-track collections, archives, tags, series, and draft exclusi
       'Region-Based Arena Allocators for Low-Latency Compilers',
     );
 
+    // Re-clicking CS toggles it off (back to ALL).
+    await topicGroup.getByRole('button', { name: 'CS' }).click();
+    await expect(page.locator('[data-essay-item]:visible')).toHaveCount(4);
+
     await topicGroup.getByRole('button', { name: 'AI' }).click();
     await expect(page.locator('[data-essay-item]:visible')).toHaveCount(2);
 
+    // AI + Math union
     await topicGroup.getByRole('button', { name: 'Math' }).click();
     await expect(page.locator('[data-essay-item]:visible')).toHaveCount(3);
     await expect(
@@ -134,8 +159,17 @@ test.describe('Dual-track collections, archives, tags, series, and draft exclusi
       }),
     ).toBeHidden();
 
+    // Adding CS selects every core topic; removing it again hides the CS-only essay.
+    await topicGroup.getByRole('button', { name: 'CS' }).click();
+    await expect(page.locator('[data-essay-item]:visible')).toHaveCount(4);
+    await topicGroup.getByRole('button', { name: 'CS' }).click();
+    await expect(page.locator('[data-essay-item]:visible')).toHaveCount(3);
+
     await topicGroup.getByRole('button', { name: 'ALL' }).click();
     await expect(page.locator('[data-essay-item]:visible')).toHaveCount(4);
+    for (const topic of ['CS', 'AI', 'Math']) {
+      await expect(topicGroup.getByRole('button', { name: topic })).toHaveAttribute('aria-pressed', 'false');
+    }
 
     // Series groupings show ordered parts and omit draft Part III
     const seriesSection = page.getByRole('region', { name: 'Series' });
@@ -182,8 +216,10 @@ test.describe('Dual-track collections, archives, tags, series, and draft exclusi
     );
 
     // Math + seed has zero published notes (draft Math/seed note must stay excluded)
+    await topicGroup.getByRole('button', { name: 'CS' }).click();
     await topicGroup.getByRole('button', { name: 'Math' }).click();
     await maturityGroup.getByRole('button', { name: 'seed' }).click();
+    await expect(maturityGroup.getByRole('button', { name: 'seed' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-note-item]:visible')).toHaveCount(0);
     await expect(page.locator('[data-filter-empty]')).toBeVisible();
     await expect(page.locator('[data-archive-list]')).not.toContainText(
@@ -191,6 +227,21 @@ test.describe('Dual-track collections, archives, tags, series, and draft exclusi
     );
 
     await page.getByRole('button', { name: /Reset filters/i }).click();
+    await expect(page.locator('[data-note-item]:visible')).toHaveCount(4);
+
+    // Maturity stays single-select alongside multi-topic selection, and re-clicking toggles it off.
+    await topicGroup.getByRole('button', { name: 'AI' }).click();
+    await topicGroup.getByRole('button', { name: 'Math' }).click();
+    await maturityGroup.getByRole('button', { name: 'evergreen' }).click();
+    await expect(page.locator('[data-note-item]:visible')).toHaveCount(1);
+    await maturityGroup.getByRole('button', { name: 'budding' }).click();
+    await expect(maturityGroup.getByRole('button', { name: 'evergreen' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-note-item]:visible')).toHaveCount(1);
+    await expect(page.locator('[data-note-item]:visible')).toContainText('Online Softmax Rescaling');
+    await maturityGroup.getByRole('button', { name: 'budding' }).click();
+    await expect(maturityGroup.getByRole('button', { name: 'ALL' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-note-item]:visible')).toHaveCount(3);
+    await topicGroup.getByRole('button', { name: 'ALL' }).click();
     await expect(page.locator('[data-note-item]:visible')).toHaveCount(4);
 
     await page

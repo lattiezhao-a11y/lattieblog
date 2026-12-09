@@ -6,7 +6,7 @@ interface Props {
   enabled: boolean;
 }
 
-const embed = resolveGiscusEmbed(Astro.props.enabled, SITE_CONFIG.giscus);
+const embed = resolveGiscusEmbed(Astro.props.enabled, SITE_CONFIG.giscus, import.meta.env.DEV);
 const themes = { light: getGiscusTheme('light'), dark: getGiscusTheme('dark') };
 ---
 

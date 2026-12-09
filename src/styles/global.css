@@ -689,6 +689,14 @@
   border-top: 1px solid var(--rule);
 }
 
+.folio-archive-item-series {
+  margin-bottom: 4px;
+}
+
+.folio-tag-archive-section {
+  margin-bottom: 28px;
+}
+
 .folio-note-row {
   padding: 14px 0;
   border-bottom: 1px solid var(--rule);

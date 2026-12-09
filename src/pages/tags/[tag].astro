@@ -1,8 +1,10 @@
 ---
+import EssaySummary from '../../components/EssaySummary.astro';
 import MaturityBadge from '../../components/MaturityBadge.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedTags, type PublishedEssay, type PublishedNote } from '../../lib/collections';
-import { formatIsoDate, toRomanNumeral, type TagSummary } from '../../lib/content-domain';
+import { formatIsoDate, type TagSummary } from '../../lib/content-domain';
+import { withBase } from '../../site.config';
 
 export async function getStaticPaths() {
   const tags = await getPublishedTags();
@@ -33,7 +35,7 @@ const { tagSummary } = Astro.props;
 
     {
       tagSummary.essays.length > 0 && (
-        <section style="margin-bottom: 28px;" aria-labelledby="tagged-essays-heading">
+        <section class="folio-tag-archive-section" aria-labelledby="tagged-essays-heading">
           <div class="folio-section-head">
             <h2 id="tagged-essays-heading" class="folio-section-label">
               Essays
@@ -41,22 +43,7 @@ const { tagSummary } = Astro.props;
           </div>
           <ul class="folio-archive-list">
             {tagSummary.essays.map((essay) => (
-              <li class="folio-archive-item">
-                {essay.data.series && (
-                  <div class="folio-meta-series" style="margin-bottom: 4px;">
-                    {essay.data.series.name} · Part {toRomanNumeral(essay.data.series.order)}
-                  </div>
-                )}
-                <h3 class="folio-essay-title">
-                  <a href={`/essays/${essay.slug}/`}>{essay.data.title}</a>
-                </h3>
-                <p class="folio-essay-abs">{essay.data.abstract}</p>
-                <div class="folio-meta-line">
-                  <span>{formatIsoDate(essay.data.publishedAt)}</span>
-                  <span>· {essay.readingTime.label}</span>
-                  <span>· {essay.data.topics.join(' / ')}</span>
-                </div>
-              </li>
+              <EssaySummary essay={essay} headingLevel={3} />
             ))}
           </ul>
         </section>
@@ -65,7 +52,7 @@ const { tagSummary } = Astro.props;
 
     {
       tagSummary.notes.length > 0 && (
-        <section style="margin-bottom: 28px;" aria-labelledby="tagged-notes-heading">
+        <section class="folio-tag-archive-section" aria-labelledby="tagged-notes-heading">
           <div class="folio-section-head">
             <h2 id="tagged-notes-heading" class="folio-section-label">
               Working Notes
@@ -83,7 +70,7 @@ const { tagSummary } = Astro.props;
                   </span>
                 </div>
                 <h3 class="folio-essay-title">
-                  <a href={`/notes/${note.slug}/`}>{note.data.title}</a>
+                  <a href={withBase(`/notes/${note.slug}/`)}>{note.data.title}</a>
                 </h3>
                 <p class="folio-essay-abs">{note.data.excerpt}</p>
               </li>
@@ -94,7 +81,7 @@ const { tagSummary } = Astro.props;
     }
 
     <p class="folio-back-link">
-      <a href="/tags/">← All Tags</a>
+      <a href={withBase('/tags/')}>← All Tags</a>
     </p>
   </section>
 </BaseLayout>

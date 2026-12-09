@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** resolved
+**Status:** ready-for-agent
 
 - [x] Static build succeeds cleanly and outputs portable static assets with zero errors
 - [x] Home and About routes render HTTP 200 in Playwright with Variant A Monograph Folio masthead, double hairline rule, Warm Paper default palette, Editorial Crimson accent, and Lorenz Ex Libris SVG emblem

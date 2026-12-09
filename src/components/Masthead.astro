@@ -1,8 +1,9 @@
 ---
 import { isNavItemActive } from '../lib/navigation';
-import { SITE_CONFIG } from '../site.config';
+import { SITE_CONFIG, stripBase, withBase } from '../site.config';
 
-const currentPath = Astro.url.pathname;
+// Compare route paths with the deployment base removed so a project-site subpath never marks every link active.
+const currentPath = stripBase(Astro.url.pathname);
 const isHome = isNavItemActive('/', currentPath);
 ---
 
@@ -31,11 +32,11 @@ const isHome = isNavItemActive('/', currentPath);
   {
     isHome ? (
       <h1 class="folio-brand-heading">
-        <a href="/" class="folio-brand">{SITE_CONFIG.title}</a>
+        <a href={withBase('/')} class="folio-brand">{SITE_CONFIG.title}</a>
       </h1>
     ) : (
       <div class="folio-brand-wrap">
-        <a href="/" class="folio-brand">{SITE_CONFIG.title}</a>
+        <a href={withBase('/')} class="folio-brand">{SITE_CONFIG.title}</a>
       </div>
     )
   }
@@ -48,7 +49,7 @@ const isHome = isNavItemActive('/', currentPath);
         const active = isNavItemActive(item.href, currentPath);
         return (
           <a
-            href={item.href}
+            href={withBase(item.href)}
             class:list={['folio-nav-link', { active }]}
             aria-current={active ? 'page' : undefined}
           >

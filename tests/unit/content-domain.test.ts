@@ -183,6 +183,21 @@ describe('content domain helpers', () => {
     expect(normalizeTagSlug('  Information Geometry  ')).toBe('information-geometry');
     expect(normalizeTagSlug('Type_Theory & Compilers!')).toBe('type-theory-compilers');
 
+    // Symbol-bearing language tags keep distinct identities.
+    expect(normalizeTagSlug('C')).toBe('c');
+    expect(normalizeTagSlug('C++')).toBe('c-plus-plus');
+    expect(normalizeTagSlug('C#')).toBe('c-sharp');
+    expect(normalizeTagSlug('F#')).toBe('f-sharp');
+    expect(normalizeTagSlug('.NET')).toBe('dotnet');
+    const languageSlugs = ['C', 'C++', 'C#', 'F#'].map(normalizeTagSlug);
+    expect(new Set(languageSlugs).size).toBe(languageSlugs.length);
+
+    // Unicode / CJK tags are preserved instead of collapsing to an empty slug.
+    expect(normalizeTagSlug('信息几何')).toBe('信息几何');
+    expect(normalizeTagSlug('  信息 几何 ')).toBe('信息-几何');
+    expect(normalizeTagSlug('Théorie des Catégories')).toBe('théorie-des-catégories');
+    expect(normalizeTagSlug('信息几何')).not.toBe(normalizeTagSlug('优化'));
+
     const e1 = makeEssay('e1', {
       tags: ['Information Geometry', 'transformers'],
       publishedAt: new Date(Date.UTC(2026, 10, 18)),
