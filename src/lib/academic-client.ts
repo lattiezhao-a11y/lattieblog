@@ -5,29 +5,12 @@
  *   and re-renders them when the Warm Paper ↔ Warm Ink theme flips.
  */
 
+import { copyTextToClipboard } from './clipboard';
+
 const COPIED_MS = 1800;
 
 function currentTheme(): 'light' | 'dark' {
   return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-}
-
-async function writeClipboard(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Fallback for insecure contexts / denied permission.
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.append(area);
-    area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    return ok;
-  }
 }
 
 function enhanceCodeCards(): void {
@@ -44,7 +27,10 @@ function enhanceCodeCards(): void {
     let timer: number | undefined;
 
     button.addEventListener('click', async () => {
-      const ok = await writeClipboard(code.textContent ?? '');
+      const ok = await copyTextToClipboard(code.textContent ?? '').then(
+        () => true,
+        () => false,
+      );
       button.textContent = ok ? 'Copied ✓' : 'Copy failed';
       button.dataset.state = ok ? 'copied' : 'failed';
       window.clearTimeout(timer);

@@ -1,10 +1,11 @@
 ---
 import ArchiveFilterScript from '../../components/ArchiveFilterScript.astro';
-import TagList from '../../components/TagList.astro';
+import EssaySummary from '../../components/EssaySummary.astro';
 import TopicFilterBar from '../../components/TopicFilterBar.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedEssays, getPublishedSeries, getPublishedTags } from '../../lib/collections';
-import { formatIsoDate, toRomanNumeral } from '../../lib/content-domain';
+import { toRomanNumeral } from '../../lib/content-domain';
+import { withBase } from '../../site.config';
 
 const [essays, seriesGroups, allTags] = await Promise.all([
   getPublishedEssays(),
@@ -36,28 +37,14 @@ const tags = allTags.filter((tag) => tag.essays.length > 0);
         <>
           <ul class="folio-archive-list" data-archive-list>
             {essays.map((essay) => (
-              <li
-                class="folio-archive-item"
+              <EssaySummary
+                essay={essay}
+                headingLevel={2}
+                showTags
                 data-essay-item
                 data-filter-item
                 data-topics={essay.data.topics.join(',')}
-              >
-                {essay.data.series && (
-                  <div class="folio-meta-series" style="margin-bottom: 4px;">
-                    {essay.data.series.name} · Part {toRomanNumeral(essay.data.series.order)}
-                  </div>
-                )}
-                <h2 class="folio-essay-title">
-                  <a href={`/essays/${essay.slug}/`}>{essay.data.title}</a>
-                </h2>
-                <p class="folio-essay-abs">{essay.data.abstract}</p>
-                <div class="folio-meta-line">
-                  <span>{formatIsoDate(essay.data.publishedAt)}</span>
-                  <span>· {essay.readingTime.label}</span>
-                  <span>· {essay.data.topics.join(' / ')}</span>
-                </div>
-                <TagList tags={essay.data.tags} />
-              </li>
+              />
             ))}
           </ul>
           <div class="folio-empty-card" data-filter-empty hidden>
@@ -90,7 +77,7 @@ const tags = allTags.filter((tag) => tag.essays.length > 0);
                       <span class="folio-series-part-label">
                         Part {toRomanNumeral(part.data.series!.order)}:
                       </span>
-                      <a href={`/essays/${part.slug}/`}>{part.data.title}</a>
+                      <a href={withBase(`/essays/${part.slug}/`)}>{part.data.title}</a>
                     </li>
                   ))}
                 </ol>
@@ -108,14 +95,14 @@ const tags = allTags.filter((tag) => tag.essays.length > 0);
             <h2 id="tags-heading" class="folio-section-label">
               Browse by Tag
             </h2>
-            <a href="/tags/" class="folio-section-link">
+            <a href={withBase('/tags/')} class="folio-section-link">
               All Tags →
             </a>
           </div>
           <ul class="folio-tag-cloud">
             {tags.map((tag) => (
               <li>
-                <a href={`/tags/${tag.slug}/`} class="folio-tag-link">
+                <a href={withBase(`/tags/${tag.slug}/`)} class="folio-tag-link">
                   #{tag.slug}
                   <span class="folio-tag-count">({tag.totalCount})</span>
                 </a>

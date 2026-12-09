@@ -164,7 +164,7 @@ test.describe('BibTeX citation', () => {
 });
 
 test.describe('Giscus comments wrapper', () => {
-  test('enabled entries with placeholder config show a clean notice and never load Giscus', async ({ page }) => {
+  test('production build with placeholder config hides setup notice and never loads Giscus', async ({ page }) => {
     const errors = collectErrors(page);
     const giscusRequests: string[] = [];
     page.on('request', (req) => {
@@ -173,9 +173,11 @@ test.describe('Giscus comments wrapper', () => {
 
     for (const url of ['/essays/geometry-of-attention/', '/notes/jensen-gap-kl/']) {
       await page.goto(url);
-      const comments = page.getByRole('region', { name: /Discussion/i });
-      await expect(comments).toBeVisible();
-      await expect(comments).toContainText(/not configured/i);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      // Setup instructions are dev-only; public readers see no Discussion section at all.
+      await expect(page.getByRole('region', { name: /Discussion/i })).toHaveCount(0);
+      await expect(page.locator('body')).not.toContainText(/not configured/i);
+      await expect(page.locator('body')).not.toContainText('src/site.config.ts');
       await expect(page.locator('iframe')).toHaveCount(0);
       await expect(page.locator('script[src*="giscus"]')).toHaveCount(0);
     }

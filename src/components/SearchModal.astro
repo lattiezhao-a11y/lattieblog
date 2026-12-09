@@ -3,9 +3,19 @@
  * Global offline search modal backed by the post-build Pagefind index.
  * Opened via ⌘K / Ctrl+K, "/" (outside editable fields), or any [data-search-trigger].
  */
+import { withBase } from '../site.config';
+
+const pagefindUrl = withBase('/pagefind/pagefind.js');
+const pagefindBase = withBase('/');
 ---
 
-<dialog class="folio-search" aria-labelledby="folio-search-title" data-search-dialog>
+<dialog
+  class="folio-search"
+  aria-labelledby="folio-search-title"
+  data-search-dialog
+  data-pagefind-url={pagefindUrl}
+  data-pagefind-base={pagefindBase}
+>
   <div class="folio-search-panel">
     <div class="folio-search-head">
       <h2 id="folio-search-title" class="folio-search-title">Search</h2>
@@ -36,10 +46,10 @@
     meta: { title?: string };
   }
   interface PagefindApi {
+    options(opts: { baseUrl?: string }): Promise<void>;
     search(query: string): Promise<{ results: { data(): Promise<PagefindResultData> }[] } | null>;
   }
 
-  const PAGEFIND_URL = '/pagefind/pagefind.js';
   const MAX_RESULTS = 8;
   const IDLE_MESSAGE = 'Type to search titles, abstracts, and article bodies.';
 
@@ -49,16 +59,24 @@
   const list = document.querySelector<HTMLUListElement>('[data-search-results]');
 
   if (dialog && input && status && list) {
+    // Base-aware URLs come from the server-rendered dialog so GitHub Pages project sites resolve correctly.
+    const pagefindUrl = dialog.dataset.pagefindUrl ?? '/pagefind/pagefind.js';
+    const pagefindBase = dialog.dataset.pagefindBase ?? '/';
     let pagefindPromise: Promise<PagefindApi> | null = null;
     let querySeq = 0;
     let activeIndex = -1;
     let debounceTimer: number | undefined;
 
     const loadPagefind = (): Promise<PagefindApi> => {
-      pagefindPromise ??= import(/* @vite-ignore */ PAGEFIND_URL).catch((err) => {
-        pagefindPromise = null;
-        throw err;
-      });
+      pagefindPromise ??= (import(/* @vite-ignore */ pagefindUrl) as Promise<PagefindApi>)
+        .then(async (pagefind) => {
+          await pagefind.options({ baseUrl: pagefindBase });
+          return pagefind;
+        })
+        .catch((err) => {
+          pagefindPromise = null;
+          throw err;
+        });
       return pagefindPromise;
     };
 

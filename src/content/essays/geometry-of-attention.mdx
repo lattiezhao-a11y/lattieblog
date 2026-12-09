@@ -1,6 +1,6 @@
 ---
 title: "The Information Geometry of Softmax Attention"
-abstract: "Viewing scaled dot-product attention as mirror descent on the probability simplex clarifies why temperature scaling controls rank collapse and gradient sharpness."
+abstract: "Viewing scaled dot-product attention as mirror descent on the probability simplex clarifies how temperature controls row entropy and gradient sharpness, and why sharp attention alone does not imply rank collapse."
 publishedAt: 2026-11-18
 updatedAt: 2026-12-04
 topics:
@@ -61,7 +61,7 @@ flowchart LR
 
 The figure traces $\sigma_\tau(s)$ for two score vectors as $\tau$ sweeps from $12$ down to $0.12$. Every path starts at the barycentre $u = \tfrac{1}{n}\mathbf{1}$ and is pulled toward the vertex of its largest score.
 
-## Curvature and Rank Collapse
+## Curvature, Entropy, and Rank
 
 Differentiating the dual map once more exposes the local geometry: the Hessian of $A_\tau$ is the covariance of a categorical draw from $p = \sigma_\tau(s)$, which is also the Fisher information metric induced by the negative-entropy potential.
 
@@ -84,7 +84,9 @@ Differentiate $p_i = e^{s_i/\tau} / Z$ with $Z = \sum_j e^{s_j/\tau}$: the quoti
 
 </Proof>
 
-As $\tau \to 0$, probability mass concentrates on a single key, the covariance collapses to zero, and gradients with respect to non-winning keys decay exponentially in the score gap. That is *rank collapse* seen from the simplex: every query attends to the same vertex and the head stops learning.
+As $\tau \to 0$ with a unique top score, each row $p$ concentrates on its own argmax key: the row entropy $H(p) \to 0$, the Fisher curvature $\operatorname{Diag}(p) - pp^{\top}$ vanishes, and gradients through off-peak keys decay exponentially in the score gap divided by $\tau$. This is *entropy collapse* of each row, not by itself *rank collapse* of the attention matrix. Stacking rows $P = [\,p^{(1)}; \dots; p^{(m)}\,]$, when distinct queries select distinct peaks the limit is a near-permutation (selection) matrix, which can be full rank: sharp attention routes tokens rather than averaging them away.
+
+Rank collapse needs something more. It emerges when distinct queries align onto the *same* shared keys, so that rows of $P$ coincide, or when many layers of averaging repeatedly contract token representations toward a common mean.<Sidenote>Dong, Cordonnier & Loukas (2021) show that pure self-attention without skip connections or MLPs loses rank doubly exponentially with depth; the mechanism is repeated averaging across layers, not the sharpness of any single row.</Sidenote> Temperature therefore governs gradient sharpness directly, and rank only indirectly, through which keys the queries end up sharing.
 
 <Remark>
 
@@ -111,4 +113,4 @@ def simplex_attention(q, k, v, tau=1.0):
     return weights @ v, entropy
 ```
 
-Tracking that entropy per head during training is a cheap early warning: a head whose mean $H(p)$ drifts toward zero is collapsing onto a vertex long before the loss curve shows it.
+Tracking that entropy per head during training is a cheap early warning: a head whose mean $H(p)$ drifts toward zero has saturated onto vertices — and stopped passing gradient to off-peak keys — long before the loss curve shows it.

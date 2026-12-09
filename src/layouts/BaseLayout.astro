@@ -16,13 +16,9 @@ import '../styles/search-scholarly.css';
 import Footer from '../components/Footer.astro';
 import Masthead from '../components/Masthead.astro';
 import SearchModal from '../components/SearchModal.astro';
-import {
-  THEME_STORAGE_KEY,
-  getPrePaintThemeScript,
-  getThemeToggleLabel,
-} from '../lib/theme';
+import { getPrePaintThemeScript, getThemeToggleScript } from '../lib/theme';
 import { getOgImagePath, OG_HEIGHT, OG_WIDTH } from '../lib/og-card';
-import { SITE_CONFIG, buildCanonicalUrl } from '../site.config';
+import { SITE_CONFIG, buildCanonicalUrl, withBase } from '../site.config';
 
 interface Props {
   title?: string;
@@ -51,9 +47,9 @@ const ogImageUrl = buildCanonicalUrl(ogImage);
     <script is:inline set:html={getPrePaintThemeScript()} />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.title} · RSS`} href={SITE_CONFIG.social.rss} />
-    <link rel="alternate" type="application/atom+xml" title={`${SITE_CONFIG.title} · Atom`} href={SITE_CONFIG.social.atom} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.title} · RSS`} href={withBase(SITE_CONFIG.social.rss)} />
+    <link rel="alternate" type="application/atom+xml" title={`${SITE_CONFIG.title} · Atom`} href={withBase(SITE_CONFIG.social.atom)} />
     <meta property="og:site_name" content={SITE_CONFIG.title} />
     <meta property="og:locale" content={SITE_CONFIG.locale.replace('-', '_')} />
     <meta property="og:title" content={pageTitle} />
@@ -81,45 +77,6 @@ const ogImageUrl = buildCanonicalUrl(ogImage);
       <Footer />
     </div>
     <SearchModal />
-    <script
-      is:inline
-      define:vars={{
-        storageKey: THEME_STORAGE_KEY,
-        lightLabel: getThemeToggleLabel('light'),
-        darkLabel: getThemeToggleLabel('dark'),
-      }}
-    >
-      (function () {
-        function getCurrentTheme() {
-          return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-        }
-
-        function syncButton(theme) {
-          var btn = document.querySelector('[data-theme-toggle]');
-          if (!btn) return;
-          btn.textContent = theme === 'dark' ? darkLabel : lightLabel;
-          btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-        }
-
-        function applyTheme(theme) {
-          document.documentElement.setAttribute('data-theme', theme);
-          document.documentElement.style.colorScheme = theme;
-          try {
-            localStorage.setItem(storageKey, theme);
-          } catch (e) {}
-          syncButton(theme);
-        }
-
-        syncButton(getCurrentTheme());
-
-        var toggleBtn = document.querySelector('[data-theme-toggle]');
-        if (toggleBtn) {
-          toggleBtn.addEventListener('click', function () {
-            var next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
-            applyTheme(next);
-          });
-        }
-      })();
-    </script>
+    <script is:inline set:html={getThemeToggleScript()} />
   </body>
 </html>

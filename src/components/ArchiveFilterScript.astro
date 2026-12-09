@@ -12,28 +12,55 @@
 
     if (!items.length && !topicButtons.length && !statusButtons.length) return;
 
-    var validTopics = ['ALL', 'CS', 'AI', 'Math'];
+    var coreTopics = ['CS', 'AI', 'Math'];
     var validStatuses = ['ALL', 'seed', 'budding', 'evergreen'];
 
     var params = new URLSearchParams(window.location.search);
-    var initialTopic = params.get('topic') || 'ALL';
     var initialStatus = params.get('status') || 'ALL';
 
-    var activeTopic = validTopics.indexOf(initialTopic) !== -1 ? initialTopic : 'ALL';
+    // Topics are multi-select: an empty selection means ALL.
+    var activeTopics = (params.get('topic') || '').split(',').filter(function (topic, index, list) {
+      return coreTopics.indexOf(topic) !== -1 && list.indexOf(topic) === index;
+    });
+    // Maturity is single-select; clicking the active status toggles back to ALL.
     var activeStatus = validStatuses.indexOf(initialStatus) !== -1 ? initialStatus : 'ALL';
 
-    function syncChips(buttons, attr, activeValue) {
-      buttons.forEach(function (btn) {
-        var val = btn.getAttribute(attr);
-        var isActive = val === activeValue;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    function setPressed(btn, isActive) {
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    }
+
+    function syncTopicChips() {
+      topicButtons.forEach(function (btn) {
+        var val = btn.getAttribute('data-topic-chip');
+        setPressed(btn, val === 'ALL' ? activeTopics.length === 0 : activeTopics.indexOf(val) !== -1);
       });
     }
 
+    function syncStatusChips() {
+      statusButtons.forEach(function (btn) {
+        setPressed(btn, btn.getAttribute('data-maturity-chip') === activeStatus);
+      });
+    }
+
+    function toggleTopic(topic) {
+      if (coreTopics.indexOf(topic) === -1) {
+        activeTopics = [];
+        return;
+      }
+      var index = activeTopics.indexOf(topic);
+      if (index === -1) {
+        activeTopics = activeTopics.concat([topic]);
+      } else {
+        activeTopics = activeTopics.filter(function (t) {
+          return t !== topic;
+        });
+      }
+    }
+
     function applyFilters() {
-      syncChips(topicButtons, 'data-topic-chip', activeTopic);
-      syncChips(statusButtons, 'data-maturity-chip', activeStatus);
+      syncTopicChips();
+      syncStatusChips();
 
       var totalVisible = 0;
       var bucketCounts = {};
@@ -48,7 +75,11 @@
           bucketCounts[bucket] = 0;
         }
 
-        var matchesTopic = activeTopic === 'ALL' || itemTopics.indexOf(activeTopic) !== -1;
+        var matchesTopic =
+          activeTopics.length === 0 ||
+          activeTopics.some(function (topic) {
+            return itemTopics.indexOf(topic) !== -1;
+          });
         var matchesStatus = activeStatus === 'ALL' || itemStatus === activeStatus;
         var visible = matchesTopic && matchesStatus;
 
@@ -74,21 +105,22 @@
 
     topicButtons.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        activeTopic = btn.getAttribute('data-topic-chip') || 'ALL';
+        toggleTopic(btn.getAttribute('data-topic-chip') || 'ALL');
         applyFilters();
       });
     });
 
     statusButtons.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        activeStatus = btn.getAttribute('data-maturity-chip') || 'ALL';
+        var status = btn.getAttribute('data-maturity-chip') || 'ALL';
+        activeStatus = status === activeStatus ? 'ALL' : status;
         applyFilters();
       });
     });
 
     resetButtons.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        activeTopic = 'ALL';
+        activeTopics = [];
         activeStatus = 'ALL';
         applyFilters();
       });

@@ -64,12 +64,21 @@ export function normalizeEntrySlug(id: string): string {
 
 /**
  * Normalizes a freeform tag label into a URL-safe lowercase kebab slug.
+ *
+ * Symbol-bearing programming tags keep distinct identities (`C` → `c`, `C++` → `c-plus-plus`,
+ * `C#` → `c-sharp`, `.NET` → `dotnet`), and Unicode letters/digits (e.g. `信息几何`) are preserved
+ * rather than stripped, so non-Latin tags never collapse to an empty slug.
  */
 export function normalizeTagSlug(tag: string): string {
   return tag
+    .normalize('NFKC')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9\s_-]/g, ' ')
+    .replace(/(?<=[\p{L}\p{N}])\+\+/gu, ' plus plus ')
+    .replace(/(?<=[\p{L}\p{N}])\+/gu, ' plus ')
+    .replace(/(?<=[\p{L}\p{N}])#/gu, ' sharp ')
+    .replace(/(^|\s)\.(?=\p{L})/gu, '$1dot')
+    .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, ' ')
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }

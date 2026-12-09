@@ -1,0 +1,38 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import TagList from './TagList.astro';
+import type { PublishedEssay } from '../lib/collections';
+import { formatIsoDate, toRomanNumeral } from '../lib/content-domain';
+import { withBase } from '../site.config';
+
+/** One essay row in an archive list (Essays index, tag archives). Extra attributes go on the `<li>`. */
+interface Props extends HTMLAttributes<'li'> {
+  essay: PublishedEssay;
+  /** Semantic heading level for the essay title within the surrounding page outline. */
+  headingLevel?: 2 | 3;
+  showTags?: boolean;
+}
+
+const { essay, headingLevel = 2, showTags = false, class: className, ...attrs } = Astro.props;
+const Heading = headingLevel === 3 ? 'h3' : 'h2';
+---
+
+<li class:list={['folio-archive-item', className]} {...attrs}>
+  {
+    essay.data.series && (
+      <div class="folio-meta-series folio-archive-item-series">
+        {essay.data.series.name} · Part {toRomanNumeral(essay.data.series.order)}
+      </div>
+    )
+  }
+  <Heading class="folio-essay-title">
+    <a href={withBase(`/essays/${essay.slug}/`)}>{essay.data.title}</a>
+  </Heading>
+  <p class="folio-essay-abs">{essay.data.abstract}</p>
+  <div class="folio-meta-line">
+    <span>{formatIsoDate(essay.data.publishedAt)}</span>
+    <span>· {essay.readingTime.label}</span>
+    <span>· {essay.data.topics.join(' / ')}</span>
+  </div>
+  {showTags && <TagList tags={essay.data.tags} />}
+</li>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedTags } from '../../lib/collections';
+import { withBase } from '../../site.config';
 
 const tags = await getPublishedTags();
 ---
@@ -17,7 +18,7 @@ const tags = await getPublishedTags();
         <ul class="folio-tag-cloud" aria-label="All published tags">
           {tags.map((tag) => (
             <li>
-              <a href={`/tags/${tag.slug}/`} class="folio-tag-link">
+              <a href={withBase(`/tags/${tag.slug}/`)} class="folio-tag-link">
                 #{tag.slug}
                 <span class="folio-tag-count">({tag.totalCount})</span>
               </a>

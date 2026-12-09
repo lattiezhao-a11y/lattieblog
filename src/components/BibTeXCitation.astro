@@ -26,26 +26,11 @@ const bibtex = generateBibtex({
 </section>
 
 <script>
+  import { copyTextToClipboard } from '../lib/clipboard';
+
   const COPY_LABEL = 'Copy BibTeX';
   const COPIED_LABEL = 'Copied ✓';
   const FAILED_LABEL = 'Copy failed — select text';
-
-  async function writeClipboard(text: string): Promise<void> {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return;
-    }
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    if (!ok) throw new Error('copy command rejected');
-  }
 
   document.querySelectorAll<HTMLButtonElement>('[data-bibtex-copy]').forEach((button) => {
     const source = button.closest('.folio-bibtex')?.querySelector('[data-bibtex-source]');
@@ -53,7 +38,7 @@ const bibtex = generateBibtex({
     button.addEventListener('click', async () => {
       if (!source) return;
       try {
-        await writeClipboard(source.textContent ?? '');
+        await copyTextToClipboard(source.textContent ?? '');
         button.textContent = COPIED_LABEL;
         button.dataset.state = 'copied';
       } catch {

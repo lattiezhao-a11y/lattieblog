@@ -181,11 +181,54 @@ export function isGiscusConfigured(giscus: GiscusConfig): boolean {
   });
 }
 
+const EXTERNAL_URL_RE = /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i;
+
+/** Returns the deployment base path configured via `SITE_BASE` (Astro's `BASE_URL`), defaulting to `'/'`. */
+function defaultBase(): string {
+  return import.meta.env?.BASE_URL ?? '/';
+}
+
+/** Strips trailing slashes so `'/'` → `''` and `'/lattieblog/'` → `'/lattieblog'`. */
+function trimBasePath(base: string): string {
+  const withLeading = base.startsWith('/') ? base : `/${base}`;
+  return withLeading.replace(/\/+$/, '');
+}
+
 /**
- * Resolves a route pathname against the configured canonical site origin.
+ * Prefixes a site-relative pathname with the deployment base path (GitHub Pages project sites).
+ * External URLs (`https:`, `mailto:`, `//host`, `#hash`) pass through untouched, and the result is
+ * idempotent: a pathname that already carries the base (e.g. `Astro.url.pathname`) is not prefixed twice.
  */
-export function buildCanonicalUrl(pathname: string, siteUrl: string = SITE_CONFIG.url): string {
-  const normalizedBase = siteUrl.replace(/\/+$/, '');
-  const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
-  return `${normalizedBase}${normalizedPath}`;
+export function withBase(pathname: string, base: string = defaultBase()): string {
+  if (EXTERNAL_URL_RE.test(pathname)) return pathname;
+  const prefix = trimBasePath(base);
+  const path = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  if (!prefix) return path;
+  if (path === prefix || path.startsWith(`${prefix}/`)) return path;
+  return `${prefix}${path}`;
+}
+
+/**
+ * Removes the deployment base path from a pathname (inverse of `withBase`), always returning a
+ * leading-slash route path such as `'/essays/foo/'`.
+ */
+export function stripBase(pathname: string, base: string = defaultBase()): string {
+  const prefix = trimBasePath(base);
+  if (!prefix) return pathname;
+  if (pathname === prefix) return '/';
+  if (pathname.startsWith(`${prefix}/`)) return pathname.slice(prefix.length);
+  return pathname;
+}
+
+/**
+ * Resolves a route pathname against the configured canonical site origin and deployment base path.
+ * Accepts either a route path (`'/essays/foo/'`) or an already-based one (`Astro.url.pathname`).
+ */
+export function buildCanonicalUrl(
+  pathname: string,
+  siteUrl: string = SITE_CONFIG.url,
+  base: string = defaultBase(),
+): string {
+  const origin = siteUrl.replace(/\/+$/, '');
+  return `${origin}${withBase(pathname, base)}`;
 }

@@ -4,7 +4,7 @@
 
 **Blocked by:** 03: Three-Column Academic Spread, Tufte Sidenotes & Image Lightbox; 04: Academic MDX Authoring Pipeline — KaTeX, Shiki, Environments, Callouts & Mermaid; 05: Offline Pagefind Search, BibTeX Citation & Toggleable Giscus; 06: RSS & Atom Syndication Feeds and Build-Time OpenGraph Cards
 
-**Status:** resolved
+**Status:** ready-for-agent
 
 - [x] Featured Essay renders every authoring primitive cohesively (KaTeX, Theorem/Proof, Tufte Sidenotes, Obsidian callout, Shiki code, Mermaid diagram, co-located image Lightbox, BibTeX, interactive Softmax island)
 - [x] Dragging the Softmax temperature slider updates displayed bar heights, percentages, and Shannon entropy `H(p)` live in Playwright

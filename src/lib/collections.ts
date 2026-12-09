@@ -12,17 +12,15 @@ import {
   type TagSummary,
 } from './content-domain';
 
-export type PublishedEssay = CollectionEntry<'essays'> & {
+type Enriched<C extends 'essays' | 'notes'> = CollectionEntry<C> & {
   slug: string;
   readingTime: ReadingTimeResult;
 };
 
-export type PublishedNote = CollectionEntry<'notes'> & {
-  slug: string;
-  readingTime: ReadingTimeResult;
-};
+export type PublishedEssay = Enriched<'essays'>;
+export type PublishedNote = Enriched<'notes'>;
 
-function enrichEssay(entry: CollectionEntry<'essays'>): PublishedEssay {
+function enrichEntry<C extends 'essays' | 'notes'>(entry: CollectionEntry<C>): Enriched<C> {
   return {
     ...entry,
     slug: normalizeEntrySlug(entry.id),
@@ -30,22 +28,18 @@ function enrichEssay(entry: CollectionEntry<'essays'>): PublishedEssay {
   };
 }
 
-function enrichNote(entry: CollectionEntry<'notes'>): PublishedNote {
-  return {
-    ...entry,
-    slug: normalizeEntrySlug(entry.id),
-    readingTime: calculateReadingTime(entry.body ?? ''),
-  };
+/** Loads a collection with drafts excluded (single filter pass), newest-first, enriched for rendering. */
+async function getPublished<C extends 'essays' | 'notes'>(collection: C): Promise<Enriched<C>[]> {
+  const entries = (await getCollection(collection)) as CollectionEntry<C>[];
+  return sortByPublishedDesc(filterPublished(entries)).map(enrichEntry);
 }
 
 export async function getPublishedEssays(): Promise<PublishedEssay[]> {
-  const entries = await getCollection('essays', ({ data }) => !data.draft);
-  return sortByPublishedDesc(filterPublished(entries)).map(enrichEssay);
+  return getPublished('essays');
 }
 
 export async function getPublishedNotes(): Promise<PublishedNote[]> {
-  const entries = await getCollection('notes', ({ data }) => !data.draft);
-  return sortByPublishedDesc(filterPublished(entries)).map(enrichNote);
+  return getPublished('notes');
 }
 
 export async function getPublishedSeries(): Promise<SeriesGroup<PublishedEssay>[]> {

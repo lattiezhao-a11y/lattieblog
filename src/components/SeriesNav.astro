@@ -1,6 +1,7 @@
 ---
 import type { PublishedEssay } from '../lib/collections';
 import { toRomanNumeral, type SeriesNavigation } from '../lib/content-domain';
+import { withBase } from '../site.config';
 
 interface Props {
   seriesNav: SeriesNavigation<PublishedEssay> | null;
@@ -21,14 +22,14 @@ const { seriesNav } = Astro.props;
       {(seriesNav.prev || seriesNav.next) && (
         <div class="folio-series-nav-links">
           {seriesNav.prev && (
-            <a href={`/essays/${seriesNav.prev.slug}/`} class="folio-series-nav-link">
+            <a href={withBase(`/essays/${seriesNav.prev.slug}/`)} class="folio-series-nav-link">
               <span class="folio-series-nav-dir">← Previous</span>
               <span class="folio-series-nav-name">{seriesNav.prev.data.title}</span>
             </a>
           )}
           {seriesNav.next && (
             <a
-              href={`/essays/${seriesNav.next.slug}/`}
+              href={withBase(`/essays/${seriesNav.next.slug}/`)}
               class="folio-series-nav-link folio-series-nav-link--next"
             >
               <span class="folio-series-nav-dir">Next →</span>

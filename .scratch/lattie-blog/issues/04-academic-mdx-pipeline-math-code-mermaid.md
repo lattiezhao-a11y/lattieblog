@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Dual-Track Content Collections, Home Index & Essays/Notes Archives
 
-**Status:** resolved
+**Status:** ready-for-agent
 
 - [x] Inline and display LaTeX equations compile at build time via KaTeX with zero raw `$` delimiters left in rendered HTML and self-hosted KaTeX fonts
 - [x] Shiki code blocks render dual light/dark themes, display language/filename header, support line numbers and focal line highlights, and copy code cleanly on button click with visible feedback

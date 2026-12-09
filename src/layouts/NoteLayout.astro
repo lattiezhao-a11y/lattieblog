@@ -8,6 +8,7 @@ import BaseLayout from './BaseLayout.astro';
 import type { PublishedNote } from '../lib/collections';
 import { formatIsoDate } from '../lib/content-domain';
 import { getOgImagePath } from '../lib/og-card';
+import { withBase } from '../site.config';
 
 interface Props {
   note: PublishedNote;
@@ -53,7 +54,7 @@ const updatedIso = note.data.updatedAt ? formatIsoDate(note.data.updatedAt) : nu
 
     <footer class="folio-article-footer" data-pagefind-ignore>
       <p class="folio-back-link">
-        <a href="/notes/">← All Working Notes</a>
+        <a href={withBase('/notes/')}>← All Working Notes</a>
       </p>
     </footer>
 

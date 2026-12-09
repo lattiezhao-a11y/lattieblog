@@ -12,6 +12,7 @@ import BaseLayout from './BaseLayout.astro';
 import type { PublishedEssay } from '../lib/collections';
 import { getOgImagePath } from '../lib/og-card';
 import { formatIsoDate, toRomanNumeral, type SeriesNavigation } from '../lib/content-domain';
+import { withBase } from '../site.config';
 
 interface Props {
   essay: PublishedEssay;
@@ -72,7 +73,7 @@ const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : 
       />
       <SeriesNav seriesNav={seriesNav} />
       <p class="folio-back-link">
-        <a href="/essays/">← All Essays</a>
+        <a href={withBase('/essays/')}>← All Essays</a>
       </p>
       <GiscusComments enabled={essay.data.comments} />
     </footer>

@@ -1,5 +1,6 @@
 ---
 import { normalizeTagSlug } from '../lib/content-domain';
+import { withBase } from '../site.config';
 
 interface Props {
   tags: readonly string[];
@@ -21,7 +22,7 @@ const uniqueTags = Array.from(
     <ul class="folio-tag-list" aria-label="Tags">
       {uniqueTags.map(([slug, label]) => (
         <li>
-          <a href={`/tags/${slug}/`} class="folio-tag-link">
+          <a href={withBase(`/tags/${slug}/`)} class="folio-tag-link">
             #{label}
           </a>
         </li>

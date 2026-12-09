@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_CONFIG } from '../site.config';
+import { SITE_CONFIG, withBase } from '../site.config';
 
 const { author, social } = SITE_CONFIG;
 
@@ -58,8 +58,8 @@ const typeSpecimen = [
       <a href={social.github} rel="me noopener noreferrer" target="_blank">GitHub ↗</a>
       <a href={social.x} rel="me noopener noreferrer" target="_blank">X / Twitter ↗</a>
       <a href={`mailto:${social.email}`}>{social.email}</a>
-      <a href={social.rss}>RSS Feed</a>
-      <a href={social.atom}>Atom Feed</a>
+      <a href={withBase(social.rss)}>RSS Feed</a>
+      <a href={withBase(social.atom)}>Atom Feed</a>
     </nav>
   </article>
 </BaseLayout>
