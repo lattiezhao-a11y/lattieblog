@@ -1,0 +1,26 @@
+---
+import { TOPICS } from '../lib/content-schema';
+
+interface Props {
+  showLabel?: boolean;
+}
+
+const { showLabel = true } = Astro.props;
+const options = ['ALL', ...TOPICS] as const;
+---
+
+<div class="folio-filter-group" role="group" aria-label="Filter by topic" data-topic-filter>
+  {showLabel && <span class="folio-filter-label">Topic</span>}
+  {
+    options.map((topic) => (
+      <button
+        type="button"
+        class:list={['folio-chip', { active: topic === 'ALL' }]}
+        data-topic-chip={topic}
+        aria-pressed={topic === 'ALL' ? 'true' : 'false'}
+      >
+        {topic}
+      </button>
+    ))
+  }
+</div>

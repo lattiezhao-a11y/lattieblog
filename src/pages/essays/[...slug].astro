@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import EssayLayout from '../../layouts/EssayLayout.astro';
+import { getPublishedEssays, type PublishedEssay } from '../../lib/collections';
+import { getSeriesNavigation } from '../../lib/content-domain';
+
+export async function getStaticPaths() {
+  const essays = await getPublishedEssays();
+  return essays.map((essay) => ({
+    params: { slug: essay.slug },
+    props: { essay, allEssays: essays },
+  }));
+}
+
+interface Props {
+  essay: PublishedEssay;
+  allEssays: PublishedEssay[];
+}
+
+const { essay, allEssays } = Astro.props;
+const seriesNav = getSeriesNavigation(essay, allEssays);
+const { Content, headings } = await render(essay);
+---
+
+<EssayLayout essay={essay} seriesNav={seriesNav} headings={headings}>
+  <Content />
+</EssayLayout>

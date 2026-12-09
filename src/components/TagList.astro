@@ -1,0 +1,31 @@
+---
+import { normalizeTagSlug } from '../lib/content-domain';
+
+interface Props {
+  tags: readonly string[];
+}
+
+const { tags } = Astro.props;
+
+const uniqueTags = Array.from(
+  new Map(
+    tags
+      .map((tag) => [normalizeTagSlug(tag), tag.trim()] as const)
+      .filter(([slug]) => slug.length > 0),
+  ).entries(),
+);
+---
+
+{
+  uniqueTags.length > 0 && (
+    <ul class="folio-tag-list" aria-label="Tags">
+      {uniqueTags.map(([slug, label]) => (
+        <li>
+          <a href={`/tags/${slug}/`} class="folio-tag-link">
+            #{label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

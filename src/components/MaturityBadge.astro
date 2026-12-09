@@ -1,0 +1,11 @@
+---
+import type { NoteMaturity } from '../lib/content-schema';
+
+interface Props {
+  status: NoteMaturity;
+}
+
+const { status } = Astro.props;
+---
+
+<span class={`status-pill ${status}`}>{status}</span>

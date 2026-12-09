@@ -1,15 +1,131 @@
 ---
+import ArchiveFilterScript from '../../components/ArchiveFilterScript.astro';
+import TagList from '../../components/TagList.astro';
+import TopicFilterBar from '../../components/TopicFilterBar.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedEssays, getPublishedSeries, getPublishedTags } from '../../lib/collections';
+import { formatIsoDate, toRomanNumeral } from '../../lib/content-domain';
+
+const [essays, seriesGroups, allTags] = await Promise.all([
+  getPublishedEssays(),
+  getPublishedSeries(),
+  getPublishedTags(),
+]);
+const tags = allTags.filter((tag) => tag.essays.length > 0);
 ---
 
-<BaseLayout title="Essays" description="Archive of long-form essays on computer science, artificial intelligence, and mathematics.">
+<BaseLayout
+  title="Essays"
+  description="Archive of long-form essays on computer science, artificial intelligence, and mathematics."
+>
   <section class="folio-column">
     <h1 class="folio-page-title">Essays</h1>
     <p class="folio-prose-soft">
-      Long-form technical analyses and series monographs.
+      Long-form technical analyses, derivations, and series monographs.
     </p>
-    <div class="folio-empty-card">
-      No essays published in the walking skeleton yet. Return to the <a href="/">Home folio</a>.
+
+    <div class="folio-filter-controls">
+      <TopicFilterBar />
+      <span class="folio-archive-count" data-results-count data-results-noun="essay">
+        {essays.length} of {essays.length} {essays.length === 1 ? 'essay' : 'essays'}
+      </span>
     </div>
+
+    {
+      essays.length > 0 ? (
+        <>
+          <ul class="folio-archive-list" data-archive-list>
+            {essays.map((essay) => (
+              <li
+                class="folio-archive-item"
+                data-essay-item
+                data-filter-item
+                data-topics={essay.data.topics.join(',')}
+              >
+                {essay.data.series && (
+                  <div class="folio-meta-series" style="margin-bottom: 4px;">
+                    {essay.data.series.name} · Part {toRomanNumeral(essay.data.series.order)}
+                  </div>
+                )}
+                <h2 class="folio-essay-title">
+                  <a href={`/essays/${essay.slug}/`}>{essay.data.title}</a>
+                </h2>
+                <p class="folio-essay-abs">{essay.data.abstract}</p>
+                <div class="folio-meta-line">
+                  <span>{formatIsoDate(essay.data.publishedAt)}</span>
+                  <span>· {essay.readingTime.label}</span>
+                  <span>· {essay.data.topics.join(' / ')}</span>
+                </div>
+                <TagList tags={essay.data.tags} />
+              </li>
+            ))}
+          </ul>
+          <div class="folio-empty-card" data-filter-empty hidden>
+            No essays match the selected topic filter.
+            <div>
+              <button type="button" class="folio-reset-btn" data-filter-reset>
+                Reset filters
+              </button>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div class="folio-empty-card">No essays published yet.</div>
+      )
+    }
+
+    {
+      seriesGroups.length > 0 && (
+        <section class="folio-series-section" aria-labelledby="series-heading">
+          <h2 id="series-heading" class="folio-section-label">
+            Series
+          </h2>
+          <div class="folio-series-grid">
+            {seriesGroups.map((group) => (
+              <article class="folio-series-card" data-series-card>
+                <h3 class="folio-series-card-title">{group.name}</h3>
+                <ol class="folio-series-parts">
+                  {group.parts.map((part) => (
+                    <li>
+                      <span class="folio-series-part-label">
+                        Part {toRomanNumeral(part.data.series!.order)}:
+                      </span>
+                      <a href={`/essays/${part.slug}/`}>{part.data.title}</a>
+                    </li>
+                  ))}
+                </ol>
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      tags.length > 0 && (
+        <section class="folio-series-section" aria-labelledby="tags-heading">
+          <div class="folio-section-head">
+            <h2 id="tags-heading" class="folio-section-label">
+              Browse by Tag
+            </h2>
+            <a href="/tags/" class="folio-section-link">
+              All Tags →
+            </a>
+          </div>
+          <ul class="folio-tag-cloud">
+            {tags.map((tag) => (
+              <li>
+                <a href={`/tags/${tag.slug}/`} class="folio-tag-link">
+                  #{tag.slug}
+                  <span class="folio-tag-count">({tag.totalCount})</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </section>
+
+  <ArchiveFilterScript />
 </BaseLayout>
