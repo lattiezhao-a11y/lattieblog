@@ -25,7 +25,7 @@ const recentNotes = notes.slice(0, 4);
         <em>{SITE_CONFIG.author.epigraph.highlight}</em>
         {SITE_CONFIG.author.epigraph.suffix}
       </p>
-      <TopicFilterBar showLabel={false} />
+      {(essays.length > 0 || notes.length > 0) && <TopicFilterBar showLabel={false} />}
     </div>
     <ExLibris size={102} />
   </section>

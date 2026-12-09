@@ -25,12 +25,16 @@ const tags = allTags.filter((tag) => tag.essays.length > 0);
       Long-form technical analyses, derivations, and series monographs.
     </p>
 
-    <div class="folio-filter-controls">
-      <TopicFilterBar />
-      <span class="folio-archive-count" data-results-count data-results-noun="essay">
-        {essays.length} of {essays.length} {essays.length === 1 ? 'essay' : 'essays'}
-      </span>
-    </div>
+    {
+      essays.length > 0 && (
+        <div class="folio-filter-controls">
+          <TopicFilterBar />
+          <span class="folio-archive-count" data-results-count data-results-noun="essay">
+            {essays.length} of {essays.length} {essays.length === 1 ? 'essay' : 'essays'}
+          </span>
+        </div>
+      )
+    }
 
     {
       essays.length > 0 ? (

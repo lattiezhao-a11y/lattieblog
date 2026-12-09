@@ -23,29 +23,33 @@ const maturityOptions = ['ALL', ...NOTE_MATURITIES] as const;
       Shorter derivations, paper annotations, and evolving technical sketches.
     </p>
 
-    <div class="folio-filter-controls">
-      <TopicFilterBar />
+    {
+      notes.length > 0 && (
+        <div class="folio-filter-controls">
+          <TopicFilterBar />
 
-      <div class="folio-filter-group" role="group" aria-label="Filter by maturity" data-maturity-filter>
-        <span class="folio-filter-label">Maturity</span>
-        {
-          maturityOptions.map((status) => (
-            <button
-              type="button"
-              class:list={['folio-chip', { active: status === 'ALL' }]}
-              data-maturity-chip={status}
-              aria-pressed={status === 'ALL' ? 'true' : 'false'}
-            >
-              {status}
-            </button>
-          ))
-        }
-      </div>
+          <div class="folio-filter-group" role="group" aria-label="Filter by maturity" data-maturity-filter>
+            <span class="folio-filter-label">Maturity</span>
+            {
+              maturityOptions.map((status) => (
+                <button
+                  type="button"
+                  class:list={['folio-chip', { active: status === 'ALL' }]}
+                  data-maturity-chip={status}
+                  aria-pressed={status === 'ALL' ? 'true' : 'false'}
+                >
+                  {status}
+                </button>
+              ))
+            }
+          </div>
 
-      <span class="folio-archive-count" data-results-count data-results-noun="note">
-        {notes.length} of {notes.length} {notes.length === 1 ? 'note' : 'notes'}
-      </span>
-    </div>
+          <span class="folio-archive-count" data-results-count data-results-noun="note">
+            {notes.length} of {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+          </span>
+        </div>
+      )
+    }
 
     {
       notes.length > 0 ? (

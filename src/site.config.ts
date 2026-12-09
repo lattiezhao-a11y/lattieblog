@@ -85,10 +85,7 @@ export const SITE_CONFIG: SiteConfig = {
       highlight: 'hardware, edge AI, and the math underneath',
       suffix: '—built by hand, revised openly.',
     },
-    bio: [
-      'I write here to sharpen my own understanding of computer science, artificial intelligence, and mathematics. Longer pieces live under Essays once an argument settles into a clear narrative; half-formed derivations, paper annotations, and intuitions live in Notes.',
-      'Occasionally a stray Chinese remark appears when an idea is clearer in 汉语—the typography is tuned to keep both scripts calm on the page.',
-    ],
+    bio: [],
     facts: [
       { label: 'Focus', text: 'Embedded systems, edge AI / TinyML, computer architecture and large language models (LLMs)' },
       { label: 'Interest', text: 'Running LLMs on resource-constrained devices: quantization and compression, inference acceleration, and private on-device deployment' },
