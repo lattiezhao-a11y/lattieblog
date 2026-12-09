@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import Sidenote from '../../components/mdx/Sidenote.astro';
 import EssayLayout from '../../layouts/EssayLayout.astro';
 import { getPublishedEssays, type PublishedEssay } from '../../lib/collections';
 import { getSeriesNavigation } from '../../lib/content-domain';
@@ -23,5 +24,5 @@ const { Content, headings } = await render(essay);
 ---
 
 <EssayLayout essay={essay} seriesNav={seriesNav} headings={headings}>
-  <Content />
+  <Content components={{ Sidenote }} />
 </EssayLayout>

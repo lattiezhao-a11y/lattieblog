@@ -1,0 +1,69 @@
+/* Tufte sidenotes: marker-toggled inline annotations (narrow viewports, Notes). */
+.sidenote-marker {
+  font-family: var(--font-mono);
+  font-size: 0.64em;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: super;
+  color: var(--crimson);
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.sidenote-marker:hover {
+  text-decoration: underline;
+}
+
+.sidenote-body {
+  display: none;
+}
+
+.sidenote[data-open] .sidenote-body {
+  display: block;
+  margin: 8px 0 12px 16px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--crimson-border);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.sidenote-number {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--crimson);
+  margin-right: 5px;
+}
+
+.sidenote-body a {
+  color: var(--crimson);
+}
+
+/* Wide Essay spread: notes float into the right margin column. */
+@media (min-width: 1120px) {
+  [data-reading-spread] .sidenote-marker {
+    cursor: default;
+  }
+
+  [data-reading-spread] .sidenote-marker:hover {
+    text-decoration: none;
+  }
+
+  [data-reading-spread] .sidenote-body,
+  [data-reading-spread] .sidenote[data-open] .sidenote-body {
+    display: block;
+    float: right;
+    clear: right;
+    width: var(--spread-margin);
+    margin: 4px calc(-1 * (var(--spread-margin) + var(--spread-gap))) 14px 0;
+    padding: 0 0 0 10px;
+    border-left: 2px solid var(--crimson-border);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+}

@@ -1,0 +1,114 @@
+---
+/**
+ * Essay outline: a sticky left-column Table of Contents on wide viewports and
+ * a collapsible "Outline" disclosure at the top on narrow viewports. The
+ * active section is tracked on scroll via `aria-current`.
+ */
+import { buildTableOfContents, type TocHeading } from '../lib/reading-spread';
+
+interface Props {
+  headings: TocHeading[];
+}
+
+const entries = buildTableOfContents(Astro.props.headings);
+---
+
+{
+  entries.length > 0 && (
+    <>
+      <nav class="spread-toc" aria-label="Table of Contents" data-toc>
+        <p class="spread-toc-title">Contents</p>
+        <ol class="spread-toc-list">
+          {entries.map((entry) => (
+            <li class:list={['spread-toc-item', { 'spread-toc-item--sub': entry.depth === 3 }]}>
+              <a href={`#${entry.slug}`} data-toc-link={entry.slug}>
+                {entry.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="spread-outline" data-outline>
+        <button
+          type="button"
+          class="spread-outline-toggle"
+          aria-expanded="false"
+          aria-controls="spread-outline-nav"
+          data-outline-toggle
+        >
+          Outline
+        </button>
+        <nav id="spread-outline-nav" class="spread-outline-nav" aria-label="Outline" hidden>
+          <ol class="spread-toc-list">
+            {entries.map((entry) => (
+              <li class:list={['spread-toc-item', { 'spread-toc-item--sub': entry.depth === 3 }]}>
+                <a href={`#${entry.slug}`} data-toc-link={entry.slug}>
+                  {entry.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </>
+  )
+}
+
+<script>
+  import { findActiveHeadingIndex } from '../lib/reading-spread';
+
+  const ACTIVATION_OFFSET = 120;
+
+  function setupOutlineToggle() {
+    const toggle = document.querySelector<HTMLButtonElement>('[data-outline-toggle]');
+    const nav = document.getElementById('spread-outline-nav');
+    if (!toggle || !nav) return;
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      nav.hidden = !open;
+    };
+    toggle.addEventListener('click', () => setOpen(nav.hidden));
+    nav.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setOpen(false);
+    });
+  }
+
+  function setupActiveTracking() {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (links.length === 0) return;
+    const slugs = [...new Set(links.map((link) => link.dataset.tocLink!))];
+    const headings = slugs
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => el !== null);
+
+    let scheduled = false;
+    const update = () => {
+      scheduled = false;
+      const scroller = document.documentElement;
+      const atPageBottom = window.innerHeight + window.scrollY >= scroller.scrollHeight - 2;
+      const index = findActiveHeadingIndex(
+        headings.map((heading) => heading.getBoundingClientRect().top),
+        ACTIVATION_OFFSET,
+        { atPageBottom: atPageBottom && window.scrollY > 0 },
+      );
+      const activeSlug = index >= 0 ? headings[index].id : null;
+      for (const link of links) {
+        if (link.dataset.tocLink === activeSlug) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+    };
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+  }
+
+  setupOutlineToggle();
+  setupActiveTracking();
+</script>

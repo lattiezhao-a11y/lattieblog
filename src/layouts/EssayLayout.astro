@@ -1,6 +1,9 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import '../styles/spread.css';
+import Lightbox from '../components/Lightbox.astro';
 import SeriesNav from '../components/SeriesNav.astro';
+import TableOfContents from '../components/TableOfContents.astro';
 import TagList from '../components/TagList.astro';
 import BaseLayout from './BaseLayout.astro';
 import type { PublishedEssay } from '../lib/collections';
@@ -12,13 +15,13 @@ interface Props {
   headings?: MarkdownHeading[];
 }
 
-const { essay, seriesNav } = Astro.props;
+const { essay, seriesNav, headings = [] } = Astro.props;
 const publishedIso = formatIsoDate(essay.data.publishedAt);
 const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : null;
 ---
 
 <BaseLayout title={essay.data.title} description={essay.data.abstract}>
-  <article class="folio-article" data-track="essay">
+  <article class="folio-article reading-spread" data-track="essay" data-reading-spread>
     <header class="folio-article-header">
       {
         essay.data.series && (
@@ -40,7 +43,9 @@ const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : 
       <TagList tags={essay.data.tags} />
     </header>
 
-    <div class="folio-article-prose">
+    <TableOfContents headings={headings} />
+
+    <div class="folio-article-prose spread-prose" data-prose>
       <slot />
     </div>
 
@@ -51,4 +56,5 @@ const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : 
       </p>
     </footer>
   </article>
+  <Lightbox />
 </BaseLayout>
