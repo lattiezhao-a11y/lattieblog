@@ -75,6 +75,7 @@ test.describe('Monograph Folio shell, epigraph indent, and clean About profile',
     const footer = page.locator('footer.folio-footer');
     await expect(footer).toContainText(`© 2026 ${SITE_CONFIG.author.name}`);
     await expect(footer).not.toContainText(/Monograph Folio/i);
+    await expect(footer).not.toContainText(/Typeset in/i);
 
     expect(errors).toEqual([]);
   });
