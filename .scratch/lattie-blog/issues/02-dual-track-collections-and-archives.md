@@ -4,11 +4,16 @@
 
 **Blocked by:** 01: Walking Skeleton — Monograph Folio Shell, Theme Toggle, Config & Test Harnesses
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Vitest validates Essay/Note frontmatter schemas (accepting valid entries, rejecting empty topics, invalid maturity status, missing abstract/excerpt, invalid dates) and verifies multi-topic filtering, series ordering, and reading time calculation
-- [ ] Home page displays Roman-numeral Selected Essays TOC, 2-column Recent Working Notes with maturity badges (`seed`/`budding`/`evergreen`), and interactive topic filters (`ALL`, `CS`, `AI`, `Math`)
-- [ ] Essays archive filters by multi-disciplinary topics and supports browsing by tag and viewing series groupings
-- [ ] Notes archive lists compact standalone short entries filterable by topic and maturity status, each linking to its dedicated permalink page
-- [ ] Series essays display series title, part order, and working previous/next links
-- [ ] Entries marked `draft: true` never appear in built routes, archives, or home lists
+- [x] Vitest validates Essay/Note frontmatter schemas (accepting valid entries, rejecting empty topics, invalid maturity status, missing abstract/excerpt, invalid dates) and verifies multi-topic filtering, series ordering, and reading time calculation
+- [x] Home page displays Roman-numeral Selected Essays TOC, 2-column Recent Working Notes with maturity badges (`seed`/`budding`/`evergreen`), and interactive topic filters (`ALL`, `CS`, `AI`, `Math`)
+- [x] Essays archive filters by multi-disciplinary topics and supports browsing by tag and viewing series groupings
+- [x] Notes archive lists compact standalone short entries filterable by topic and maturity status, each linking to its dedicated permalink page
+- [x] Series essays display series title, part order, and working previous/next links
+- [x] Entries marked `draft: true` never appear in built routes, archives, or home lists
+
+## Comments
+
+- Implemented on branch `t3/dual-track-collections-archives` (commit `86f8c80`) and merged into `feat/lattie-blog`.
+- Verified on `feat/lattie-blog`: `npx astro sync && npx tsc --noEmit` passed, `npm run build` built 23 static routes (drafts excluded), `npm test` passed (5 files, 37 tests), `npm run test:e2e` passed (16 tests).
