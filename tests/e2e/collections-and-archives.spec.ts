@@ -347,7 +347,9 @@ test.describe('Dual-track collections, archives, tags, series, and draft exclusi
       'dist/index.html',
       'dist/essays/index.html',
       'dist/notes/index.html',
-      'dist/essays/geometry-of-attention/index.html',
+      // geometry-of-attention intentionally hydrates the Softmax island; every other page stays zero-JS.
+      'dist/essays/cache-aware-arena-allocators/index.html',
+      'dist/essays/implicit-bias-sgd/index.html',
       'dist/notes/jensen-gap-kl/index.html',
       'dist/tags/index.html',
       'dist/tags/optimization/index.html',

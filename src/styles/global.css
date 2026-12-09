@@ -368,6 +368,44 @@
   font-size: 12.5px;
 }
 
+.folio-interest-summary {
+  margin: 0;
+}
+
+.folio-colophon-lede {
+  margin: 8px 0 12px;
+}
+
+.folio-specimen {
+  margin: 0 0 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.folio-specimen-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+
+.folio-specimen dt {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.folio-specimen dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
 /* Footer */
 .folio-footer {
   max-width: 620px;
@@ -1026,4 +1064,12 @@
     grid-column: auto;
     text-align: left;
   }
+}
+
+/* Occasional CJK phrases inside English prose: stay on the serif stack, upright, with a touch of tracking. */
+:lang(zh),
+:lang(ja) {
+  font-family: var(--font-serif);
+  font-style: normal;
+  letter-spacing: 0.02em;
 }
