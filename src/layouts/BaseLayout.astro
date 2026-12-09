@@ -19,16 +19,26 @@ import {
   getPrePaintThemeScript,
   getThemeToggleLabel,
 } from '../lib/theme';
+import { getOgImagePath, OG_HEIGHT, OG_WIDTH } from '../lib/og-card';
 import { SITE_CONFIG, buildCanonicalUrl } from '../site.config';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Site-relative path of this page's OpenGraph card. */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
 }
 
-const { title, description = SITE_CONFIG.description } = Astro.props;
+const {
+  title,
+  description = SITE_CONFIG.description,
+  ogImage = getOgImagePath(),
+  ogType = 'website',
+} = Astro.props;
 const pageTitle = title ? `${title} · ${SITE_CONFIG.title}` : SITE_CONFIG.title;
 const canonicalUrl = buildCanonicalUrl(Astro.url.pathname);
+const ogImageUrl = buildCanonicalUrl(ogImage);
 ---
 
 <!doctype html>
@@ -40,6 +50,24 @@ const canonicalUrl = buildCanonicalUrl(Astro.url.pathname);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.title} · RSS`} href={SITE_CONFIG.social.rss} />
+    <link rel="alternate" type="application/atom+xml" title={`${SITE_CONFIG.title} · Atom`} href={SITE_CONFIG.social.atom} />
+    <meta property="og:site_name" content={SITE_CONFIG.title} />
+    <meta property="og:locale" content={SITE_CONFIG.locale.replace('-', '_')} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(OG_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_HEIGHT)} />
+    <meta property="og:image:alt" content={title ?? SITE_CONFIG.title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <slot name="head" />
     <title>{pageTitle}</title>
   </head>
   <body>

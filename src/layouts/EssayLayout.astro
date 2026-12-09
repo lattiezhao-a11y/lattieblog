@@ -4,6 +4,7 @@ import SeriesNav from '../components/SeriesNav.astro';
 import TagList from '../components/TagList.astro';
 import BaseLayout from './BaseLayout.astro';
 import type { PublishedEssay } from '../lib/collections';
+import { getOgImagePath } from '../lib/og-card';
 import { formatIsoDate, toRomanNumeral, type SeriesNavigation } from '../lib/content-domain';
 
 interface Props {
@@ -17,7 +18,17 @@ const publishedIso = formatIsoDate(essay.data.publishedAt);
 const updatedIso = essay.data.updatedAt ? formatIsoDate(essay.data.updatedAt) : null;
 ---
 
-<BaseLayout title={essay.data.title} description={essay.data.abstract}>
+<BaseLayout
+  title={essay.data.title}
+  description={essay.data.abstract}
+  ogImage={getOgImagePath('essay', essay.slug)}
+  ogType="article"
+>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={essay.data.publishedAt.toISOString()} />
+    {essay.data.updatedAt && <meta property="article:modified_time" content={essay.data.updatedAt.toISOString()} />}
+    {essay.data.topics.map((topic) => <meta property="article:section" content={topic} />)}
+  </Fragment>
   <article class="folio-article" data-track="essay">
     <header class="folio-article-header">
       {
