@@ -18,24 +18,97 @@ comments: true
 draft: false
 ---
 
+import SoftmaxEntropyWidget from '../../components/interactive/SoftmaxEntropyWidget';
+
 ## Mirror Maps on the Probability Simplex
 
-Scaled dot-product attention is routinely introduced as a practical heuristic: take inner products between queries and keys, divide by the square root of the head dimension, and normalize with softmax. Yet viewed through convex duality, this operation is the exact closed-form maximizer of an entropy-regularized linear program over the probability simplex.
+Scaled dot-product attention is routinely introduced as a practical heuristic: take inner products between a query $q$ and keys $k_j$, divide by $\sqrt{d_k}$, and normalize with softmax.<Sidenote>Vaswani et al. (2017) motivate the $1/\sqrt{d_k}$ factor by keeping score variance near one; geometrically it fixes the *inverse temperature* $\beta = \tau^{-1}$.</Sidenote> Yet viewed through convex duality, this operation is the exact closed-form maximizer of an entropy-regularized linear program over the probability simplex $\Delta^{n-1}$.
 
-In exponential-family language, raw logits act as natural parameters in the dual space while attention weights live on the primal simplex. Temperature scaling shifts the Legendre dual map smoothly between uniform averaging at high temperature and hard selection near the simplex vertices.
+<Definition n={1} title="Tempered softmax">
+
+For scores $s \in \mathbb{R}^n$ and a temperature $\tau > 0$, the *tempered softmax* is the map $\sigma_\tau : \mathbb{R}^n \to \operatorname{int}\Delta^{n-1}$ with coordinates $\sigma_\tau(s)_i = \exp(s_i/\tau) \,/\, \sum_j \exp(s_j/\tau)$.
+
+</Definition>
+
+The variational characterization makes the duality explicit. Writing $H(p) = -\sum_i p_i \log p_i$ for the Shannon entropy,
+
+$$
+\sigma_\tau(s) \;=\; \operatorname*{arg\,max}_{p \,\in\, \Delta^{n-1}} \;\langle p, s\rangle + \tau\, H(p).
+\tag{1}
+$$
+
+In exponential-family language, raw scores act as natural parameters in the dual space while attention weights live on the primal simplex. The two are linked by the gradient of the log-partition function, a Legendre transform of the negative entropy:
+
+$$
+A_\tau(s) \;=\; \tau \log \sum_{j=1}^{n} e^{s_j/\tau}, \qquad \nabla A_\tau(s) = \sigma_\tau(s).
+\tag{2}
+$$
+
+```mermaid
+flowchart LR
+  S["Dual space: scores s"] -- "∇A_τ (softmax)" --> P["Primal simplex: weights p"]
+  P -- "∇(−τH) (log-map)" --> S
+  P --> U{"τ → ∞"}
+  P --> V{"τ → 0"}
+  U --> W["uniform average"]
+  V --> X["vertex · hard argmax"]
+```
+
+> [!intuition] Temperature is a zoom lens on the simplex
+> Small $\tau$ magnifies score gaps until a single key owns all the mass; large $\tau$ shrinks them until every key looks alike. The mirror map never leaves the interior of $\Delta^{n-1}$ — it only slides between those two extremes along a smooth curve.
+
+![Tempered softmax paths on the 2-simplex: as τ decreases each curve runs from the uniform barycentre toward the vertex of the largest score.](./geometry-of-attention/softmax-simplex-paths.png)
+
+The figure traces $\sigma_\tau(s)$ for two score vectors as $\tau$ sweeps from $12$ down to $0.12$. Every path starts at the barycentre $u = \tfrac{1}{n}\mathbf{1}$ and is pulled toward the vertex of its largest score.
 
 ## Curvature and Rank Collapse
 
-The Jacobian of the softmax map with respect to its logits equals the covariance matrix of a categorical draw from the resulting attention distribution, scaled by inverse temperature. That covariance is also the Fisher information metric induced by the negative Shannon entropy potential.
+Differentiating the dual map once more exposes the local geometry: the Hessian of $A_\tau$ is the covariance of a categorical draw from $p = \sigma_\tau(s)$, which is also the Fisher information metric induced by the negative-entropy potential.
 
-As temperature decreases toward zero, probability mass concentrates on a single key, off-diagonal covariance terms vanish, and gradients with respect to non-winning keys decay exponentially. Understanding this geometry unifies temperature tuning, logit stabilization, and attention entropy diagnostics.
+<Theorem n={1} title="Softmax Jacobian and its spectral bound">
+
+For every $s \in \mathbb{R}^n$ and $\tau > 0$, with $p = \sigma_\tau(s)$,
+
+$$
+\frac{\partial p}{\partial s} \;=\; \frac{1}{\tau}\bigl(\operatorname{Diag}(p) - p p^{\top}\bigr),
+\qquad
+\Bigl\lVert \frac{\partial p}{\partial s} \Bigr\rVert_{2} \;\le\; \frac{1}{2\tau}.
+\tag{3}
+$$
+
+</Theorem>
+
+<Proof of="of Theorem 1">
+
+Differentiate $p_i = e^{s_i/\tau} / Z$ with $Z = \sum_j e^{s_j/\tau}$: the quotient rule gives $\partial p_i/\partial s_k = \tau^{-1}(\delta_{ik} p_i - p_i p_k)$. The matrix $\operatorname{Diag}(p) - pp^{\top}$ is the covariance of a one-hot categorical vector, hence positive semidefinite, and by Gershgorin its eigenvalues are at most $\max_i 2p_i(1-p_i) \le \tfrac12$.<Sidenote>Eigenvalue interlacing also caps the top eigenvalue at $\max_i p_i$; the constant $\tfrac12$ is attained when two keys split the mass evenly.</Sidenote> Dividing by $\tau$ yields the bound.
+
+</Proof>
+
+As $\tau \to 0$, probability mass concentrates on a single key, the covariance collapses to zero, and gradients with respect to non-winning keys decay exponentially in the score gap. That is *rank collapse* seen from the simplex: every query attends to the same vertex and the head stops learning.
+
+<Remark>
+
+The same Jacobian explains logit stabilization tricks such as QK-normalization: bounding $\lVert s \rVert_\infty$ keeps $p$ away from the vertices, which keeps the Fisher metric well conditioned and the bound in (3) informative.
+
+</Remark>
+
+## An Entropy Playground
+
+Drag the temperature below and watch the five attention weights slide between a near one-hot vector and the uniform distribution. The readout reports $H(p)$ in nats against its ceiling $\log 5 \approx 1.61$.<Sidenote>Entropy is strictly increasing in $\tau$ for any non-constant score vector, so the readout doubles as a monotone gauge of "how soft" the head currently is.</Sidenote>
+
+<SoftmaxEntropyWidget client:visible />
 
 ## Reference Formulation
 
-```python
+The diagnostics above fit in a few lines of PyTorch; the highlighted lines are the tempered scores and the attention entropy per query.
+
+```python title="attention_entropy.py" showLineNumbers {3-4}
 def simplex_attention(q, k, v, tau=1.0):
-    logits = (q @ k.transpose(-2, -1)) / (tau * (q.shape[-1] ** 0.5))
+    """Tempered scaled dot-product attention with an entropy readout."""
+    logits = (q @ k.transpose(-2, -1)) / (tau * q.shape[-1] ** 0.5)
+    entropy = -(logits.softmax(-1) * logits.log_softmax(-1)).sum(-1)
     weights = logits.softmax(dim=-1)
-    entropy = -(weights * weights.clamp_min(1e-9).log()).sum(dim=-1)
     return weights @ v, entropy
 ```
+
+Tracking that entropy per head during training is a cheap early warning: a head whose mean $H(p)$ drifts toward zero is collapsing onto a vertex long before the loss curve shows it.

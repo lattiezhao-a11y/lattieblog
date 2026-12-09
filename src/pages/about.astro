@@ -1,14 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_CONFIG } from '../site.config';
+
+const { author, social } = SITE_CONFIG;
+
+const typeSpecimen = [
+  { role: 'Body', value: 'Newsreader, self-hosted; falls back to a CJK serif (Songti SC / Noto Serif SC) for occasional 汉语 phrases.' },
+  { role: 'Metadata', value: 'Inter, for dates, labels, and navigation.' },
+  { role: 'Notation', value: 'JetBrains Mono for code; KaTeX typesets mathematics at build time.' },
+  { role: 'Palette', value: 'Warm Paper by day, Warm Ink by night, with a single Editorial Crimson accent.' },
+];
 ---
 
-<BaseLayout title="About" description={`About ${SITE_CONFIG.author.name} — background, research interests, and contact links.`}>
+<BaseLayout title="About" description={`About ${author.name} — background, research interests, and contact links.`}>
   <article class="folio-column">
-    <h1 class="folio-page-title">About {SITE_CONFIG.author.name}</h1>
+    <h1 class="folio-page-title">About {author.name}</h1>
 
     {
-      SITE_CONFIG.author.bio.map((paragraph, index) => (
+      author.bio.map((paragraph, index) => (
         <p class={index === 0 ? 'folio-prose' : 'folio-prose-soft'}>{paragraph}</p>
       ))
     }
@@ -17,10 +26,10 @@ import { SITE_CONFIG } from '../site.config';
       <h2 id="interests-heading" class="folio-section-label">Research Interests</h2>
       <ul class="folio-interest-list">
         {
-          SITE_CONFIG.author.interests.map((item) => (
+          author.interests.map((item) => (
             <li class="folio-interest-item">
               <span class="folio-interest-tag">{item.discipline}</span>
-              <span class="folio-prose-soft" style="margin: 0;">{item.summary}</span>
+              <span class="folio-prose-soft folio-interest-summary">{item.summary}</span>
             </li>
           ))
         }
@@ -28,18 +37,29 @@ import { SITE_CONFIG } from '../site.config';
     </section>
 
     <section aria-labelledby="colophon-heading">
-      <h2 id="colophon-heading" class="folio-section-label" style="margin-bottom: 8px;">Colophon</h2>
-      <p class="folio-prose-soft">
-        Compiled into static HTML with zero runtime bloat. Body prose is set in self-hosted Newsreader with system serif fallback for occasional CJK terms, metadata in Inter, and technical notation in JetBrains Mono.
+      <h2 id="colophon-heading" class="folio-section-label">Colophon</h2>
+      <p class="folio-prose-soft folio-colophon-lede">
+        Set in the <em>Monograph Folio</em> style: a single centered reading column with Tufte margin notes, compiled
+        into static HTML. Pages ship no framework JavaScript unless an essay embeds an interactive figure.
       </p>
+      <dl class="folio-specimen">
+        {
+          typeSpecimen.map((entry) => (
+            <div class="folio-specimen-row">
+              <dt>{entry.role}</dt>
+              <dd>{entry.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </section>
 
-    <div class="folio-social-row" aria-label="External links">
-      <a href={SITE_CONFIG.social.github} rel="me noopener noreferrer" target="_blank">GitHub ↗</a>
-      <a href={SITE_CONFIG.social.x} rel="me noopener noreferrer" target="_blank">X / Twitter ↗</a>
-      <a href={`mailto:${SITE_CONFIG.social.email}`}>{SITE_CONFIG.social.email}</a>
-      <a href={SITE_CONFIG.social.rss}>RSS Feed</a>
-      <a href={SITE_CONFIG.social.atom}>Atom Feed</a>
-    </div>
+    <nav class="folio-social-row" aria-label="Elsewhere">
+      <a href={social.github} rel="me noopener noreferrer" target="_blank">GitHub ↗</a>
+      <a href={social.x} rel="me noopener noreferrer" target="_blank">X / Twitter ↗</a>
+      <a href={`mailto:${social.email}`}>{social.email}</a>
+      <a href={social.rss}>RSS Feed</a>
+      <a href={social.atom}>Atom Feed</a>
+    </nav>
   </article>
 </BaseLayout>
