@@ -22,10 +22,84 @@ draft: false
 
 Once execution frames become first-class values bounded by explicit prompt delimiters, exceptions, generators, coroutines, and backtracking search collapse into a single structural mechanism. Instead of encoding ad-hoc state machines in front-end passes, a compiler intermediate representation can express control effects directly.
 
+<Definition n={1} title="Delimited continuation">
+
+Given an evaluation context $E[\,\cdot\,]$ and a prompt $\langle\,\cdot\,\rangle_p$, the *delimited continuation* captured by $\mathcal{S}_p\,k.\,e$ is the context fragment $k = \lambda x.\,E[x]$ between the capture point and the nearest enclosing prompt $p$.
+
+</Definition>
+
+The reduction rule for `shift`/`reset` makes the bound precise:
+
+$$
+\langle\, E[\mathcal{S}\,k.\,e] \,\rangle \;\longrightarrow\; \langle\, e\{k := \lambda x.\langle E[x] \rangle\} \,\rangle \tag{1}
+$$
+
+> [!intuition] Prompts are stack fences
+> Think of a prompt as a fence post on the call stack: capture only ever copies frames *up to* the nearest fence, so the cost of a yield is proportional to the depth of the handler — never to the depth of the whole program.
+
 ## Continuation-Passing and Stack Slices
 
 Under a selective continuation-passing style translation, only computations capable of suspending need heap-allocated frame closures. Straight-line arithmetic and tail-recursive loops compile to direct register-allocated jumps, paying zero allocation cost on the fast path while retaining compositional semantics at the prompt boundary.
 
+<Theorem n={1} title="Selective CPS is cost-preserving">
+
+Let $\mathsf{eff}(f) = \varnothing$ for a function $f$ in the source IR. Then the selective translation $\llbracket f \rrbracket$ performs no heap allocation, and for every input the number of executed jumps satisfies $T_{\llbracket f \rrbracket}(n) = T_f(n) + O(1)$.
+
+</Theorem>
+
+<Lemma n={1}>
+
+Effect-free calls are never split across a suspension point, so their activation records remain in registers or on the native stack.
+
+</Lemma>
+
+<Proof of="of Theorem 1">
+
+By induction on the typing derivation. The base cases are primitive operations, which the translation leaves untouched. For an application $f\,a$ with $\mathsf{eff}(f) = \varnothing$, Lemma 1 shows the call stays direct, so the only overhead is the constant-cost prompt check at the function boundary; summing over the derivation gives the $O(1)$ bound.
+
+</Proof>
+
+<Remark>
+
+The bound is per-function: a program that yields inside a hot loop still pays for capture on every iteration. Hoisting the prompt outward is the usual remedy.
+
+</Remark>
+
+> [!note]
+> Effect rows are inferred, so authors never annotate $\mathsf{eff}(f)$ by hand.
+
 ## Lowering Strategy
 
 A clean IR lowering splits effect handlers into two phases: a typed evidence-passing pass that resolves static handler offsets when possible, followed by a delimited-stack representation for dynamic yields.
+
+```mermaid
+flowchart LR
+  A[Source IR] --> B{Static handler?}
+  B -- yes --> C[Evidence passing]
+  B -- no --> D[Delimited stack slice]
+  C --> E[Direct jumps]
+  D --> E
+```
+
+The evidence-passing phase is small enough to show in full:
+
+```python title="lower_handlers.py" showLineNumbers {4-5}
+def lower_handler(handler, ctx):
+    """Resolve a handler to a static offset when the prompt is known."""
+    prompt = ctx.lookup(handler.effect)
+    if prompt.is_static:
+        return EvidenceRef(prompt.depth, handler.index)
+    return DynamicYield(handler.effect)
+```
+
+> [!warning] Mind the re-entrancy
+> A one-shot continuation resumed twice corrupts the shared stack slice; the IR verifier rejects programs where it cannot prove linear use.
+
+The runtime representation of a captured slice is just a pair of frame pointers:
+
+```ts
+type StackSlice = { base: FramePtr; top: FramePtr };
+```
+
+> [!tip] Debugging tip
+> Dump slices with `--emit=slices` to see exactly which frames a yield copies.

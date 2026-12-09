@@ -1,0 +1,27 @@
+---
+/**
+ * Shared shell for formal environments (Definition, Theorem, Lemma, Remark).
+ * Renders `<section data-env>` with a sans-serif crimson label:
+ * "Theorem 1 (Optional name)".
+ */
+export type AcademicEnvKind = 'definition' | 'theorem' | 'lemma' | 'remark';
+
+interface Props {
+  kind: AcademicEnvKind;
+  /** Optional number shown after the kind, e.g. `n={1}` → "Theorem 1". */
+  n?: number | string;
+  /** Optional parenthetical name, e.g. "Jacobian bound". */
+  title?: string;
+  id?: string;
+}
+
+const { kind, n, title, id } = Astro.props;
+const label = kind.charAt(0).toUpperCase() + kind.slice(1) + (n !== undefined ? ` ${n}` : '');
+---
+
+<section class={`academic-env academic-env--${kind}`} data-env={kind} id={id}>
+  <p class="academic-env-label">
+    <span class="academic-env-kind">{label}</span>{title && <span class="academic-env-name"> ({title})</span>}
+  </p>
+  <div class="academic-env-body"><slot /></div>
+</section>

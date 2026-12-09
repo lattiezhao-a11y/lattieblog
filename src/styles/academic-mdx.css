@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Academic MDX authoring primitives — Monograph Folio (Variant A)
+   KaTeX · Shiki code cards · formal environments · callouts · Mermaid
+   ========================================================================== */
+
+/* ---------- KaTeX ---------- */
+.folio-article-prose .katex {
+  font-size: 1.06em;
+}
+
+.folio-article-prose .katex-display {
+  margin: 1.4em 0;
+  padding: 0.2em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.folio-article-prose .katex-display > .katex > .katex-html > .tag {
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  color: var(--ink-muted);
+}
+
+/* ---------- Shiki code cards ---------- */
+.code-card {
+  margin: 1.4em 0;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--paper-code);
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px 5px 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.code-title {
+  color: var(--ink-soft);
+}
+
+.code-lang {
+  margin-left: auto;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+}
+
+.code-copy {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-soft);
+  background: var(--paper-elev);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.code-copy:hover,
+.code-copy[data-state="copied"] {
+  color: var(--crimson);
+  border-color: var(--crimson-border);
+}
+
+.code-card pre.astro-code {
+  margin: 0;
+  padding: 12px 0;
+  overflow-x: auto;
+  background-color: var(--paper-code) !important;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  counter-reset: code-line;
+}
+
+.code-card pre.astro-code code {
+  display: grid;
+  min-width: max-content;
+}
+
+.code-card .line {
+  display: inline-block;
+  padding: 0 14px;
+  border-left: 2px solid transparent;
+}
+
+.code-card .line.highlighted {
+  background: var(--crimson-soft);
+  border-left-color: var(--crimson);
+}
+
+.code-card pre[data-line-numbers] .line::before {
+  counter-increment: code-line;
+  content: counter(code-line);
+  display: inline-block;
+  width: 2ch;
+  margin-right: 14px;
+  text-align: right;
+  color: var(--ink-muted);
+  opacity: 0.7;
+  user-select: none;
+}
+
+/* Warm Ink: swap to Shiki's dark palette */
+[data-theme="dark"] .astro-code,
+[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/* ---------- Formal environments ---------- */
+.academic-env {
+  margin: 1.4em 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--crimson);
+  background: var(--crimson-soft);
+  border-radius: 0 4px 4px 0;
+}
+
+.academic-env-label {
+  margin: 0 0 4px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+
+.academic-env-name {
+  text-transform: none;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.academic-env-body > :first-child {
+  margin-top: 0;
+}
+
+.academic-env-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Theorem & Lemma statements are set in italic, as in classic monographs. */
+.academic-env--theorem .academic-env-body,
+.academic-env--lemma .academic-env-body {
+  font-style: italic;
+}
+
+.academic-env--definition {
+  background: transparent;
+  border: 1px solid var(--crimson-border);
+  border-left: 3px solid var(--crimson);
+}
+
+.academic-env--remark {
+  background: transparent;
+  border-left-color: var(--rule-strong);
+}
+
+.academic-env--remark .academic-env-label {
+  color: var(--ink-soft);
+}
+
+.academic-env--proof {
+  background: transparent;
+  border-left: 0;
+  padding: 0;
+}
+
+.academic-env--proof .academic-env-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-serif);
+  font-size: 1em;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.academic-env--proof .academic-env-body > p:last-of-type {
+  margin-bottom: 0;
+}
+
+/* Tombstone sits flush right on the proof's final line. */
+.academic-env--proof .qed {
+  display: block;
+  margin-top: -1.65em;
+  text-align: right;
+  color: var(--crimson);
+  line-height: 1.65;
+}
+
+/* ---------- Obsidian callouts ---------- */
+.callout {
+  --callout-accent: var(--ink-soft);
+  margin: 1.4em 0;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--callout-accent);
+  background: var(--paper-elev);
+  border-radius: 0 4px 4px 0;
+  font-size: 0.94em;
+  line-height: 1.6;
+}
+
+.callout-title {
+  margin: 0 0 3px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--callout-accent);
+}
+
+.callout-body > :first-child {
+  margin-top: 0;
+}
+
+.callout-body > :last-child {
+  margin-bottom: 0;
+}
+
+.callout-intuition {
+  --callout-accent: var(--crimson);
+}
+
+.callout-warning,
+.callout-caution,
+.callout-danger {
+  --callout-accent: var(--bud-fg);
+}
+
+.callout-tip,
+.callout-success {
+  --callout-accent: var(--ever-fg);
+}
+
+/* ---------- Mermaid ---------- */
+.mermaid-figure {
+  margin: 1.6em 0;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.mermaid-figure .mermaid-source {
+  margin: 0;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: pre-wrap;
+}
+
+.mermaid-figure[data-mermaid-rendered] .mermaid-source {
+  display: none;
+}
+
+.mermaid-render svg {
+  max-width: 100%;
+  height: auto;
+}

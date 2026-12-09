@@ -1,6 +1,7 @@
 ---
 import MaturityBadge from '../components/MaturityBadge.astro';
 import TagList from '../components/TagList.astro';
+import AcademicEnhancements from '../components/AcademicEnhancements.astro';
 import BaseLayout from './BaseLayout.astro';
 import type { PublishedNote } from '../lib/collections';
 import { formatIsoDate } from '../lib/content-domain';
@@ -35,6 +36,7 @@ const updatedIso = note.data.updatedAt ? formatIsoDate(note.data.updatedAt) : nu
     <div class="folio-article-prose">
       <slot />
     </div>
+    <AcademicEnhancements />
 
     <footer class="folio-article-footer">
       <p class="folio-back-link">

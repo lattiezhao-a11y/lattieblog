@@ -1,0 +1,7 @@
+---
+import AcademicEnv from './AcademicEnv.astro';
+
+type Props = { n?: number | string; title?: string; id?: string };
+---
+
+<AcademicEnv kind="definition" {...Astro.props}><slot /></AcademicEnv>

@@ -1,0 +1,16 @@
+---
+interface Props {
+  /** Optional qualifier, e.g. "of Theorem 1" → "Proof of Theorem 1." */
+  of?: string;
+}
+
+const { of } = Astro.props;
+---
+
+<section class="academic-env academic-env--proof" data-env="proof">
+  <p class="academic-env-label">{of ? `Proof ${of}.` : 'Proof.'}</p>
+  <div class="academic-env-body">
+    <slot />
+    <span class="qed" role="img" aria-label="Q.E.D.">∎</span>
+  </div>
+</section>
