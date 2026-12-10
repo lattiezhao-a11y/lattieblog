@@ -1,6 +1,6 @@
 ---
-title: "两类 SVM（Proseminar Thema 6）"
-excerpt: "Proseminar 报告的交互式演示：监督学习 → 线性可分 → 原问题 → 凸性 → KKT → 对偶与求解。"
+title: "Two-Class SVM (Proseminar Topic 6)"
+excerpt: "Interactive slides for a proseminar talk: supervised learning → linear separability → primal problem → convexity → KKT → duality and solution."
 publishedAt: 2026-12-10
 status: "budding"
 topics: ["Math", "AI"]
@@ -9,15 +9,15 @@ comments: true
 draft: false
 ---
 
-主线：A → B → C → D → KKT → E。
+Outline: A → B → C → D → KKT → E.
 
-- **A** 监督 vs 无监督：有答案 $y_i$，还是只有 $x_i$
-- **B** 线性可分：超平面 $H$，约束 $y_i(w\cdot x_i-b)\ge1$
-- **C** 从几何到最小化问题：间隔 $2/\|w\|$ → 原问题 PP
-- **D** 凸性：PP 是凸二次规划
-- **KKT** 最优性条件：梯度 → Lagrange 乘子 → 互补松弛 → KKT
-- **E** 对偶与求解：对偶问题，然后支持向量、$b$、分类新点
+- **A** Supervised vs. unsupervised learning: with an answer $y_i$, or only $x_i$
+- **B** Linear separability: hyperplane $H$, constraint $y_i(w\cdot x_i-b)\ge1$
+- **C** From geometry to a minimization problem: margin $2/\|w\|$ → primal problem (PP)
+- **D** Convexity: the PP is a convex quadratic program
+- **KKT** Optimality conditions: gradient → Lagrange multipliers → complementary slackness → KKT
+- **E** Duality and solution: the dual problem, then support vectors, $b$, and classifying a new point
 
-<a href="../../talks/svm.html" target="_blank" rel="noopener">全屏打开演示 →</a>（`→`/空格 前进，`←` 后退，`Z` 切换德语/中文，`P` 阅读模式）
+<a href="../../talks/svm.html" target="_blank" rel="noopener">Open the slides full screen →</a> (`→`/space next, `←` back, `Z` German/Chinese, `P` reading mode)
 
-<iframe src="../../talks/svm.html" title="两类 SVM 演示" loading="lazy" style="width:100%;aspect-ratio:16/9;border:1px solid currentColor;border-radius:6px"></iframe>
+<iframe src="../../talks/svm.html" title="Two-class SVM slides" loading="lazy" style="width:100%;aspect-ratio:16/9;border:1px solid currentColor;border-radius:6px"></iframe>
