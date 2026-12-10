@@ -92,7 +92,7 @@ export const SITE_CONFIG: SiteConfig = {
       { label: 'Approach', text: 'Building tools that solve my own problems, and understanding systems from the hardware up' },
       { label: 'Currently', text: 'Trying to build fun little tools with microcontrollers' },
       { label: 'Open to', text: 'Internships, student assistant (HiWi) positions and open-source collaboration' },
-      { label: 'This page', text: 'A collection of my GitHub projects, as I learn from and contribute to open source' },
+      { label: 'This blog', text: 'Essays, working notes, and derivations on CS, AI, and math, written as I learn and build' },
     ],
     interests: [
       {
