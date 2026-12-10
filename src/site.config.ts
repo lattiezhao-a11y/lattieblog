@@ -92,20 +92,20 @@ export const SITE_CONFIG: SiteConfig = {
       { label: 'Approach', text: 'Building tools that solve my own problems, and understanding systems from the hardware up' },
       { label: 'Currently', text: 'Trying to build fun little tools with microcontrollers' },
       { label: 'Open to', text: 'Internships, student assistant (HiWi) positions and open-source collaboration' },
-      { label: 'This blog', text: 'Essays, working notes, and derivations on CS, AI, and math, written as I learn and build' },
+      { label: 'This blog', text: 'Build logs from microcontrollers and on-device AI, course notes from KIT, and write-ups of the small tools I make' },
     ],
     interests: [
       {
         discipline: 'CS',
-        summary: 'Embedded systems, computer architecture, compiler intermediate representations, and cache-oblivious systems.',
+        summary: 'Embedded systems, computer architecture, and low-level programming in C and assembly.',
       },
       {
         discipline: 'AI',
-        summary: 'Edge AI / TinyML, on-device LLM quantization and inference acceleration, optimization dynamics, and information geometry.',
+        summary: 'Edge AI / TinyML, on-device LLM quantization and compression, inference acceleration, and private local deployment.',
       },
       {
         discipline: 'Math',
-        summary: 'Convex duality, probability on manifolds, and variational bounds.',
+        summary: 'The math behind reinforcement learning, learned from the ground up: Markov chains and decision processes, convex optimization and gradient methods, and the linear algebra of function approximation.',
       },
     ],
     stack: [
