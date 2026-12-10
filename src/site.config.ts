@@ -92,7 +92,7 @@ export const SITE_CONFIG: SiteConfig = {
       { label: 'Approach', text: 'Building tools that solve my own problems, and understanding systems from the hardware up' },
       { label: 'Currently', text: 'Trying to build fun little tools with microcontrollers' },
       { label: 'Open to', text: 'Internships, student assistant (HiWi) positions and open-source collaboration' },
-      { label: 'This blog', text: 'Build logs from microcontrollers and on-device AI, course notes from KIT, and write-ups of the small tools I make' },
+      { label: 'This blog', text: 'A record of my journey through math and computer science, plus write-ups of the small tools I make' },
     ],
     interests: [
       {
