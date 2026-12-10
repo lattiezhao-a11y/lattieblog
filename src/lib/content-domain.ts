@@ -297,8 +297,10 @@ export function getSeriesNavigation<T extends EssayEntry>(
 
 /**
  * Computes deterministic reading time from Markdown/MDX source text.
+ * `overrideMinutes` (frontmatter `readingTime`) wins for posts whose main content
+ * is not in the text, e.g. an embedded slide deck.
  */
-export function calculateReadingTime(rawBody: string): ReadingTimeResult {
+export function calculateReadingTime(rawBody: string, overrideMinutes?: number): ReadingTimeResult {
   const withoutFrontmatter = rawBody.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '');
   const withoutFenceHeaders = withoutFrontmatter.replace(/```[^\n\r]*/g, ' ').replace(/~~~[^\n\r]*/g, ' ');
   const withoutLinks = withoutFenceHeaders.replace(/!?\[([^\]]*)\]\([^)]*\)/g, ' $1 ');
@@ -312,7 +314,7 @@ export function calculateReadingTime(rawBody: string): ReadingTimeResult {
   const latinCount = latinMatches ? latinMatches.length : 0;
 
   const totalWords = latinCount + cjkCount;
-  const minutes = Math.max(1, Math.ceil(latinCount / ENGLISH_WPM + cjkCount / CJK_CPM));
+  const minutes = overrideMinutes ?? Math.max(1, Math.ceil(latinCount / ENGLISH_WPM + cjkCount / CJK_CPM));
 
   return {
     minutes,

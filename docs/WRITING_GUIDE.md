@@ -35,6 +35,7 @@ title: "A Short Note Title"
 excerpt: "Brief summary shown on the Home / Notes index."
 publishedAt: 2026-12-10
 status: "seed"             # seed（萌芽） | budding（生长中） | evergreen（成熟）
+# readingTime: 80           # 可选：手动指定阅读分钟数（正文不含主要内容时用，如嵌入的幻灯片）
 topics: ["CS"]
 tags: ["embedded", "c"]
 comments: true

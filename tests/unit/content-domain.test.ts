@@ -305,6 +305,12 @@ describe('content domain helpers', () => {
       label: '1 min read',
     });
 
+    expect(calculateReadingTime('two words', 80)).toEqual({
+      minutes: 80,
+      words: 2,
+      label: '80 min read',
+    });
+
     const noisyMarkdown = [
       '---',
       'title: Ignored Frontmatter',

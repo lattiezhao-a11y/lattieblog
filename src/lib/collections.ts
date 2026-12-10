@@ -24,7 +24,7 @@ function enrichEntry<C extends 'essays' | 'notes'>(entry: CollectionEntry<C>): E
   return {
     ...entry,
     slug: normalizeEntrySlug(entry.id),
-    readingTime: calculateReadingTime(entry.body ?? ''),
+    readingTime: calculateReadingTime(entry.body ?? '', entry.data.readingTime),
   };
 }
 
